@@ -154,5 +154,119 @@ INSERT INTO descuento_convenio (codigo_convenio, codigo_tipo, porcentaje) VALUES
     ('CNV02', 'TC01', 10),
     ('CNV02', 'TC04', 25),
     ('CNV03', 'TC02', 30);
- 
+
+INSERT INTO paciente (identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio, ciudad, categoria, id_codeudor) VALUES
+    ('1012345678', 'Maria Fernanda', 'Rodriguez Paz', '1990-05-14', 'Calle 27 #4-12', 'Centro', 'Tulua', 'AFILIADO', NULL),
+    ('1023456789', 'John Esteban', 'Marin Cardona', '1985-11-02', 'Carrera 4 #25-30', 'San Francisco', 'Tulua', 'AFILIADO', '1012345678'),
+    ('1102345678', 'Angie Vanessa', 'Hurtado Ruiz', '1998-07-21', 'Calle 30 #6-45', 'Boston', 'Cali', 'AFILIADO', NULL),
+    ('52345678', 'Lady Diane', 'Mosquera Cordoba', '1976-03-08', 'Calle 5 #10-22', 'Versalles', 'Cali', 'AFILIADO', NULL),
+    ('1098765432', 'Samuel', 'Ospina Duque', '2001-09-30', 'Carrera 5 #23-67', 'Centro', 'Tulua', 'AFILIADO', NULL),
+    ('1034567890', 'Diana Marcela', 'Tabares Gil', '1988-01-17', 'Calle 28 #3-11', 'Santa Teresita', 'Tulua', 'CONVENIO', NULL),
+    ('1045678901', 'Fernando Ariel', 'Cuervo Zuluaga', '1970-12-05', 'Calle 15 #8-40', 'La Arcadia', 'Tulua', 'CONVENIO', '1034567890'),
+    ('1056789012', 'Yurani Andrea', 'Arboleda Mina', '1995-06-23', 'Carrera 2 #45-88', 'Siloe', 'Cali', 'CONVENIO', NULL),
+    ('1067890123', 'Wilson Albeiro', 'Cortes Palacios', '1962-04-11', 'Calle 9 #12-34', 'El Retiro', 'Tulua', 'CONVENIO', NULL),
+    ('1078901234', 'Katherine', 'Serna Blandon', '1992-08-19', 'Carrera 6 #30-15', 'Ciudad Jardin', 'Tulua', 'CONVENIO', NULL),
+    ('1089012345', 'Ever Jesus', 'Lozano Piragauta', '1958-02-27', 'Calle 45 #7-90', 'Florencia', 'Cali', 'CONVENIO', NULL),
+    ('1112345670', 'Carlos Mario', 'Guevara Rios', '1980-10-03', 'Calle 20 #1-33', 'Centro', 'Tulua', 'PARTICULAR', NULL),
+    ('1123456701', 'Luz Amparo', 'Sepulveda Arroyave', '1955-03-19', 'Carrera 3 #55-12', 'Guaduales', 'Tulua', 'PARTICULAR', '1112345670'),
+    ('1134567012', 'Sebastian', 'Cardenas Ocampo', '2005-11-28', 'Calle 12 #9-08', 'La Floresta', 'Cali', 'PARTICULAR', NULL),
+    ('1145670123', 'Marta Lucia', 'Osorio Franco', '1973-07-09', 'Carrera 8 #40-51', 'Panamericano', 'Tulua', 'PARTICULAR', NULL);
+
+INSERT INTO paciente_telefono (id_paciente, telefono) VALUES
+    ('1012345678', '310 111 2233'),
+    ('1012345678', '602 4105522'),
+    ('1023456789', '311 222 3344'),
+    ('1102345678', '312 333 4455'),
+    ('1102345678', '300 909 4512'),
+    ('52345678', '313 444 5566'),
+    ('1098765432', '314 555 6677'),
+    ('1034567890', '315 666 7788'),
+    ('1045678901', '316 777 8899'),
+    ('1056789012', '317 888 9900'),
+    ('1067890123', '318 999 0011'),
+    ('1067890123', '602 4283311'),
+    ('1078901234', '319 000 1122'),
+    ('1089012345', '320 121 3456'),
+    ('1112345670', '321 232 4567'),
+    ('1123456701', '302 343 5678'),
+    ('1134567012', '322 454 6789'),
+    ('1145670123', '310 565 7890');
+
+INSERT INTO afiliado (id_paciente, codigo_aseguradora, numero_afiliacion) VALUES
+    ('1012345678', 'ASEG01', 'AF-2019-0001'),
+    ('1023456789', 'ASEG02', 'ST-889-221'),
+    ('1102345678', 'ASEG01', 'AF-2021-0154'),
+    ('52345678', 'ASEG03', 'CO-552-018'),
+    ('1098765432', 'ASEG02', 'ST-771-902');
+
+INSERT INTO paciente_convenio (id_paciente, codigo_convenio, codigo_carnet) VALUES
+    ('1034567890', 'CNV01', 'CAR-0001'),
+    ('1045678901', 'CNV01', 'CAR-0002'),
+    ('1089012345', 'CNV01', 'CAR-0003'),
+    ('1056789012', 'CNV02', 'AG-1101'),
+    ('1067890123', 'CNV02', 'AG-1102'),
+    ('1078901234', 'CNV03', 'TR-2201');
+
+
+INSERT INTO consulta (codigo_consulta, fecha, hora, estado, numero_turno, hora_llegada, descuento_aplicado, costo_aplicado, id_paciente, id_medico, codigo_tipo) OVERRIDING SYSTEM VALUE VALUES
+    (1,  CURRENT_DATE - 88, '08:00', 'FINALIZADA', NULL, '07:58', 0,   45000,  '1012345678', 'M001', 'TC01'),
+    (2,  CURRENT_DATE - 85, '09:00', 'FINALIZADA', NULL, '09:03', 15,  45000,  '1034567890', 'M001', 'TC01'),
+    (3,  CURRENT_DATE - 82, '15:00', 'FINALIZADA', NULL, '14:55', 25,  120000, '1056789012', 'M005', 'TC04'),
+    (4,  CURRENT_DATE - 78, '10:00', 'FINALIZADA', NULL, '10:07', 0,   90000,  '1112345670', 'M002', 'TC02'),
+    (5,  CURRENT_DATE - 75, '14:00', 'FINALIZADA', NULL, '14:02', 0,   70000,  '1102345678', 'M003', 'TC03'),
+    (6,  CURRENT_DATE - 70, '08:30', 'FINALIZADA', NULL, '08:25', 20,  90000,  '1089012345', 'M002', 'TC02'),
+    (7,  CURRENT_DATE - 64, '11:00', 'FINALIZADA', NULL, '11:05', 0,   45000,  '1098765432', 'M008', 'TC01'),
+    (8,  CURRENT_DATE - 60, '16:00', 'FINALIZADA', NULL, '15:58', 10,  70000,  '1045678901', 'M003', 'TC03'),
+    (9,  CURRENT_DATE - 55, '09:00', 'FINALIZADA', 1,    '09:00', 0,   120000, '1123456701', 'M005', 'TC04'),
+    (10, CURRENT_DATE - 48, '08:00', 'FINALIZADA', NULL, '07:57', 0,   45000,  '1023456789', 'M001', 'TC01'),
+    (11, CURRENT_DATE - 42, '09:30', 'FINALIZADA', NULL, '09:34', 10,  45000,  '1067890123', 'M008', 'TC01'),
+    (12, CURRENT_DATE - 35, '14:00', 'FINALIZADA', NULL, '14:01', 0,   90000,  '1078901234', 'M002', 'TC02'),
+    (38, CURRENT_DATE - 25, '10:30', 'FINALIZADA', NULL, '10:26', 0,   45000,  '52345678',   'M008', 'TC01'),
+    (40, CURRENT_DATE - 10, '11:00', 'FINALIZADA', NULL, '10:58', 20,  90000,  '1034567890', 'M002', 'TC02');
+
+INSERT INTO consulta (codigo_consulta, fecha, hora, estado, numero_turno, hora_llegada, descuento_aplicado, costo_aplicado, id_paciente, id_medico, codigo_tipo) OVERRIDING SYSTEM VALUE VALUES
+    (13, CURRENT_DATE - 90, '10:30', 'CANCELADA', NULL, NULL, 0,  45000,  '1012345678', 'M001', 'TC01'),
+    (14, CURRENT_DATE - 80, '14:30', 'CANCELADA', NULL, NULL, 20, 90000,  '1045678901', 'M002', 'TC02'),
+    (15, CURRENT_DATE - 72, '08:30', 'CANCELADA', NULL, NULL, 0,  45000,  '1134567012', 'M005', 'TC01'),
+    (16, CURRENT_DATE - 66, '11:00', 'CANCELADA', NULL, NULL, 0,  70000,  '52345678',   'M003', 'TC03'),
+    (17, CURRENT_DATE - 52, '09:00', 'CANCELADA', NULL, NULL, 0,  120000, '1112345670', 'M005', 'TC04'),
+    (18, CURRENT_DATE - 45, '16:00', 'CANCELADA', NULL, NULL, 15, 45000,  '1089012345', 'M001', 'TC01'),
+    (19, CURRENT_DATE - 33, '10:00', 'CANCELADA', NULL, NULL, 0,  90000,  '1145670123', 'M002', 'TC02'),
+    (20, CURRENT_DATE - 28, '08:00', 'CANCELADA', NULL, NULL, 0,  45000,  '1102345678', 'M008', 'TC01'),
+    (21, CURRENT_DATE - 20, '15:00', 'CANCELADA', NULL, NULL, 10, 45000,  '1056789012', 'M005', 'TC01'),
+    (22, CURRENT_DATE - 12, '09:30', 'CANCELADA', NULL, NULL, 0,  90000,  '1078901234', 'M002', 'TC02'),
+    (39, CURRENT_DATE - 18, '14:00', 'CANCELADA', NULL, NULL, 25, 120000, '1067890123', 'M005', 'TC04');
+
+INSERT INTO consulta (codigo_consulta, fecha, hora, estado, numero_turno, hora_llegada, descuento_aplicado, costo_aplicado, id_paciente, id_medico, codigo_tipo) OVERRIDING SYSTEM VALUE VALUES
+    (23, CURRENT_DATE, '08:00', 'EN_CURSO', NULL, '08:05', 0,  45000,  '1023456789', 'M001', 'TC01'),
+    (24, CURRENT_DATE, '09:00', 'EN_CURSO', NULL, '09:10', 10, 45000,  '1056789012', 'M005', 'TC01'),
+    (25, CURRENT_DATE, '10:00', 'EN_CURSO', NULL, '10:04', 0,  45000,  '1112345670', 'M001', 'TC01'),
+    (26, CURRENT_DATE, '09:30', 'EN_CURSO', 1,    '09:30', 0,  120000, '1145670123', 'M005', 'TC04'),
+    (27, CURRENT_DATE, '11:00', 'EN_CURSO', 2,    '11:00', 0,  45000,  '1123456701', 'M001', 'TC01');
+
+INSERT INTO consulta (codigo_consulta, fecha, hora, estado, numero_turno, hora_llegada, descuento_aplicado, costo_aplicado, id_paciente, id_medico, codigo_tipo) OVERRIDING SYSTEM VALUE VALUES
+    (28, CURRENT_DATE,     '11:30', 'PROGRAMADA', NULL, NULL, 0,  45000,  '1012345678', 'M005', 'TC01'),
+    (29, CURRENT_DATE,     '11:30', 'PROGRAMADA', NULL, NULL, 15, 45000,  '1034567890', 'M001', 'TC01'),
+    (30, CURRENT_DATE + 1, '08:00', 'PROGRAMADA', NULL, NULL, 0,  45000,  '1023456789', 'M001', 'TC01'),
+    (31, CURRENT_DATE + 1, '09:00', 'PROGRAMADA', NULL, NULL, 0,  90000,  '1056789012', 'M002', 'TC02'),
+    (32, CURRENT_DATE + 2, '14:00', 'PROGRAMADA', NULL, NULL, 0,  70000,  '1102345678', 'M003', 'TC03'),
+    (33, CURRENT_DATE + 2, '08:30', 'PROGRAMADA', NULL, NULL, 0,  45000,  '1098765432', 'M008', 'TC01'),
+    (34, CURRENT_DATE + 3, '10:00', 'PROGRAMADA', NULL, NULL, 20, 90000,  '1045678901', 'M002', 'TC02'),
+    (35, CURRENT_DATE + 3, '09:00', 'PROGRAMADA', NULL, NULL, 15, 45000,  '1089012345', 'M001', 'TC01'),
+    (36, CURRENT_DATE + 5, '14:30', 'PROGRAMADA', NULL, NULL, 0,  120000, '1123456701', 'M005', 'TC04'),
+    (37, CURRENT_DATE + 5, '11:30', 'PROGRAMADA', NULL, NULL, 0,  45000,  '1134567012', 'M008', 'TC01');
+
+
+INSERT INTO cargo (codigo_consulta, consecutivo, codigo_servicio, fecha_hora, cantidad, precio_unitario) VALUES
+    (1,  1, 'SV01', (CURRENT_DATE - 88) + TIME '08:40', 1, 25000),
+    (3,  1, 'SV08', (CURRENT_DATE - 82) + TIME '15:50', 1, 22000),
+    (3,  2, 'SV01', (CURRENT_DATE - 82) + TIME '15:55', 1, 25000),
+    (4,  1, 'SV05', (CURRENT_DATE - 78) + TIME '10:50', 1, 80000),
+    (5,  1, 'SV06', (CURRENT_DATE - 75) + TIME '14:45', 2, 15000),
+    (8,  1, 'SV02', (CURRENT_DATE - 60) + TIME '16:50', 1, 60000),
+    (10, 1, 'SV01', (CURRENT_DATE - 48) + TIME '08:45', 2, 25000),
+    (12, 1, 'SV07', (CURRENT_DATE - 35) + TIME '14:50', 1, 20000),
+    (38, 1, 'SV04', (CURRENT_DATE - 25) + TIME '11:00', 1, 18000),
+    (40, 1, 'SV03', (CURRENT_DATE - 10) + TIME '11:50', 1, 40000);
+
 COMMIT;
