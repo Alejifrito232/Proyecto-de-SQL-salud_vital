@@ -199,7 +199,7 @@ def guardar(datos, telefonos, es_nuevo):
     if es_nuevo:
         operaciones = [(SQL_INSERTAR, fila)]
     else:
-        operaciones = [(SQL_ACTUALIZAR, fila),
+        operaciones = [(SQL_ACTUALIZAR, fila[1:] + (fila[0],)),
                        (SQL_BORRAR_AFILIADO, (datos['identificacion'],)),
                        (SQL_BORRAR_CONVENIO, (datos['identificacion'],)),
                        (SQL_BORRAR_TELEFONOS, (datos['identificacion'],))]

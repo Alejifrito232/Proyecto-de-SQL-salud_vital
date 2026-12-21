@@ -60,7 +60,7 @@ def limpiar():
 def preparar():
     # Deja un médico y un paciente de prueba, listos para los flujos.
     db.transaccion([
-        (medicos.SQL_INSERTAR, ('TESTMED01', 'Prueba', 'Sistema', 'TM-TEST-01', None)),
+        (medicos.SQL_INSERTAR, ('TESTMED01', 'Prueba', 'Sistema', 'TM-TEST-01')),
         (medicos.SQL_INSERTAR_ESPECIALIDAD, ('TESTMED01', 'ESP01')),
         (medicos.SQL_INSERTAR_TELEFONO, ('TESTMED01', '300 000 0000')),
     ])
