@@ -268,5 +268,28 @@ INSERT INTO cargo (codigo_consulta, consecutivo, codigo_servicio, fecha_hora, ca
     (12, 1, 'SV07', (CURRENT_DATE - 35) + TIME '14:50', 1, 20000),
     (38, 1, 'SV04', (CURRENT_DATE - 25) + TIME '11:00', 1, 18000),
     (40, 1, 'SV03', (CURRENT_DATE - 10) + TIME '11:50', 1, 40000);
+INSERT INTO factura (numero, codigo_consulta, fecha) OVERRIDING SYSTEM VALUE VALUES
+    (1,  1,  CURRENT_DATE - 88),
+    (2,  2,  CURRENT_DATE - 85),
+    (3,  3,  CURRENT_DATE - 82),
+    (4,  4,  CURRENT_DATE - 78),
+    (5,  5,  CURRENT_DATE - 75),
+    (6,  6,  CURRENT_DATE - 70),
+    (7,  7,  CURRENT_DATE - 64),
+    (8,  8,  CURRENT_DATE - 60),
+    (9,  9,  CURRENT_DATE - 55),
+    (10, 10, CURRENT_DATE - 48),
+    (11, 11, CURRENT_DATE - 42),
+    (12, 12, CURRENT_DATE - 35),
+    (13, 38, CURRENT_DATE - 25),
+    (14, 40, CURRENT_DATE - 10);
 
+
+INSERT INTO deuda (numero_factura, fecha_registro, valor, estado) VALUES
+    (3,  CURRENT_DATE - 82, 40000, 'PENDIENTE'),
+    (10, CURRENT_DATE - 48, 20000, 'PENDIENTE'),
+    (4,  CURRENT_DATE - 78, 50000, 'PAGADA');
+
+SELECT setval(pg_get_serial_sequence('consulta', 'codigo_consulta'), (SELECT MAX(codigo_consulta) FROM consulta));
+SELECT setval(pg_get_serial_sequence('factura', 'numero'), (SELECT MAX(numero) FROM factura));
 COMMIT;
