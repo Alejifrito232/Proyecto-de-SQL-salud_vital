@@ -5,13 +5,12 @@
     <h2>HU16 — Médicos y horarios</h2>
     <p><a class="boton" href="{{ url_for('admin_medico_nuevo') }}">Nuevo médico</a></p>
     <table>
-        <tr><th>ID</th><th>Nombre</th><th>Registro médico</th><th>Supervisor</th><th></th></tr>
+        <tr><th>ID</th><th>Nombre</th><th>Registro médico</th><th></th></tr>
         {% for m in medicos %}
         <tr>
             <td>{{ m.identificacion }}</td>
             <td>{{ m.nombres }} {{ m.apellidos }}</td>
             <td>{{ m.registro_medico }}</td>
-            <td>{{ m.id_supervisor or '—' }}</td>
             <td><a href="{{ url_for('admin_medicos', codigo=m.identificacion) }}">horarios</a> ·
                 <a href="{{ url_for('admin_medico_editar', identificacion=m.identificacion) }}">editar</a></td>
         </tr>

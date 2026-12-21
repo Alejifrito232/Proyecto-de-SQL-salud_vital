@@ -168,7 +168,6 @@ def formulario_paciente():
         'barrio': texto('barrio'),
         'ciudad': texto('ciudad'),
         'categoria': texto('categoria'),
-        'id_codeudor': texto('id_codeudor'),
         'codigo_aseguradora': texto('codigo_aseguradora'),
         'numero_afiliacion': texto('numero_afiliacion'),
         'codigo_convenio': texto('codigo_convenio'),
@@ -190,7 +189,6 @@ def plano_desde_detalle(ficha):
         'barrio': ficha['barrio'],
         'ciudad': ficha['ciudad'],
         'categoria': ficha['categoria'],
-        'id_codeudor': ficha['id_codeudor'] or '',
         'codigo_aseguradora': afiliado.get('codigo', ''),
         'numero_afiliacion': afiliado.get('numero_afiliacion', ''),
         'codigo_convenio': convenio.get('codigo_convenio', ''),
@@ -578,8 +576,7 @@ def admin_medico_nuevo():
             'identificacion': texto('identificacion'),
             'nombres': texto('nombres'),
             'apellidos': texto('apellidos'),
-            'registro_medico': texto('registro_medico'),
-            'id_supervisor': texto('id_supervisor'),
+            'registro_medico': texto('registro_medico')
         }
         especialidades = request.form.getlist('especialidades')
         try:
@@ -611,8 +608,7 @@ def admin_medico_editar(identificacion):
             'identificacion': identificacion,
             'nombres': texto('nombres'),
             'apellidos': texto('apellidos'),
-            'registro_medico': texto('registro_medico'),
-            'id_supervisor': texto('id_supervisor'),
+            'registro_medico': texto('registro_medico')
         }
         # Si algo falla, el formulario se muestra con lo que se acaba de escribir.
         marcadas = request.form.getlist('especialidades')

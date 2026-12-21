@@ -4,16 +4,16 @@
 from db import consultar, transaccion
 
 
-# HU16 (listar) - Listado de médicos con su supervisor.
+# HU16 (listar) - Listado de médicos.
 SQL_LISTAR = """
-    SELECT identificacion, nombres, apellidos, registro_medico, id_supervisor
+    SELECT identificacion, nombres, apellidos, registro_medico
     FROM medico
     ORDER BY apellidos, nombres
 """
 
 # HU16 (obtener) - Un médico por identificación.
 SQL_OBTENER = """
-    SELECT identificacion, nombres, apellidos, registro_medico, id_supervisor
+    SELECT identificacion, nombres, apellidos, registro_medico
     FROM medico
     WHERE identificacion = %s
 """
@@ -45,14 +45,14 @@ SQL_FRANJAS_DE = """
 
 # HU16 (guardar) - Alta del médico.
 SQL_INSERTAR = """
-    INSERT INTO medico (identificacion, nombres, apellidos, registro_medico, id_supervisor)
-    VALUES (%s, %s, %s, %s, %s)
+    INSERT INTO medico (identificacion, nombres, apellidos, registro_medico)
+    VALUES (%s, %s, %s, %s)
 """
 
 # HU16 (guardar) - Cambio de datos del médico.
 SQL_ACTUALIZAR = """
     UPDATE medico
-    SET nombres = %s, apellidos = %s, registro_medico = %s, id_supervisor = %s
+    SET nombres = %s, apellidos = %s, registro_medico = %s
     WHERE identificacion = %s
 """
 
@@ -149,11 +149,8 @@ def guardar(datos, especialidades, telefonos, es_nuevo):
         return False, 'El registro médico es obligatorio.'
     if len(especialidades) < 1:
         return False, 'Cada médico debe tener al menos una especialidad.'
-    if datos['id_supervisor'] == datos['identificacion']:
-        return False, 'Un médico no puede ser su propio supervisor.'
     operaciones = []
-    fila = (datos['nombres'], datos['apellidos'], datos['registro_medico'],
-            datos['id_supervisor'] or None)
+    fila = (datos['nombres'], datos['apellidos'], datos['registro_medico'])
     if es_nuevo:
         operaciones.append((SQL_INSERTAR,
                             (datos['identificacion'],) + fila))

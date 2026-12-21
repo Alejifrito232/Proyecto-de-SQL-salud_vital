@@ -21,7 +21,7 @@ ORDER BY apellidos, nombres;
 -- HU02 (obtener) - Trae un paciente por su identificación.
 -- const: SQL_OBTENER
 SELECT identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio,
-       ciudad, categoria, id_codeudor
+       ciudad, categoria
 FROM paciente
 WHERE identificacion = %s;
 
@@ -36,27 +36,27 @@ ORDER BY telefono;
 -- const: SQL_AFILIADO
 SELECT a.numero_afiliacion, s.codigo, s.nombre AS aseguradora
 FROM afiliado a
-JOIN aseguradora s ON s.codigo = a.codigo_aseguradora
+         JOIN aseguradora s ON s.codigo = a.codigo_aseguradora
 WHERE a.id_paciente = %s;
 
 -- HU02 (detalle) - Convenio del paciente con fechas de vigencia.
 -- const: SQL_CONVENIO
 SELECT pc.codigo_convenio, pc.codigo_carnet, cv.fecha_inicio, cv.fecha_fin
 FROM paciente_convenio pc
-JOIN convenio cv ON cv.codigo = pc.codigo_convenio
+         JOIN convenio cv ON cv.codigo = pc.codigo_convenio
 WHERE pc.id_paciente = %s;
 
 -- HU02 (guardar, paciente nuevo) - Inserta la fila principal del paciente.
 -- const: SQL_INSERTAR
 INSERT INTO paciente (identificacion, nombres, apellidos, fecha_nacimiento,
-                      calle, barrio, ciudad, categoria, id_codeudor)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
+                      calle, barrio, ciudad, categoria)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
 
 -- HU02 (guardar, paciente existente) - Actualiza los datos del paciente.
 -- const: SQL_ACTUALIZAR
 UPDATE paciente
 SET nombres = %s, apellidos = %s, fecha_nacimiento = %s, calle = %s,
-    barrio = %s, ciudad = %s, categoria = %s, id_codeudor = %s
+    barrio = %s, ciudad = %s, categoria = %s
 WHERE identificacion = %s;
 
 -- HU02 (guardar) - Limpia el subtipo anterior antes de insertar el nuevo.
@@ -90,7 +90,7 @@ INSERT INTO paciente_convenio (id_paciente, codigo_convenio, codigo_carnet)
 VALUES (%s, %s, %s);
 
 -- HU02 (eliminar) - Borra la fila principal del paciente. Antes se borran sus
--- teléfonos y su subtipo; si tiene consultas o es codeudor de otro paciente,
+-- teléfonos y su subtipo; si tiene consultas,
 -- la llave foránea lo impide (ForeignKeyViolation) y no se borra nada.
 -- const: SQL_ELIMINAR
 DELETE FROM paciente
@@ -106,7 +106,7 @@ ORDER BY nombre;
 -- const: SQL_LISTA_CONVENIOS
 SELECT cv.codigo, cv.fecha_inicio, cv.fecha_fin, e.nombre AS empresa
 FROM convenio cv
-JOIN empresa e ON e.nit = cv.nit_empresa
+         JOIN empresa e ON e.nit = cv.nit_empresa
 ORDER BY cv.codigo;
 
 
@@ -118,7 +118,7 @@ ORDER BY cv.codigo;
 -- const: SQL_MEDICOS
 SELECT m.identificacion, m.nombres, m.apellidos, me.codigo_especialidad
 FROM medico m
-JOIN medico_especialidad me ON me.id_medico = m.identificacion
+         JOIN medico_especialidad me ON me.id_medico = m.identificacion
 WHERE (%s = '' OR me.codigo_especialidad = %s)
 ORDER BY m.apellidos, m.nombres;
 
@@ -135,7 +135,7 @@ ORDER BY id_medico, hora_inicio;
 -- const: SQL_CITAS_DIA
 SELECT c.id_medico, c.hora, t.duracion_minutos
 FROM consulta c
-JOIN tipo_consulta t ON t.codigo = c.codigo_tipo
+         JOIN tipo_consulta t ON t.codigo = c.codigo_tipo
 WHERE c.fecha = %s AND (c.estado = 'PROGRAMADA' OR c.estado = 'EN_CURSO');
 
 
@@ -485,15 +485,15 @@ FROM medico;
 -- ---------------------------------------------------------------
 -- Módulo: consultas/medicos.py
 -- ---------------------------------------------------------------
--- HU16 (listar) - Listado de médicos con su supervisor.
+-- HU16 (listar) - Listado de médicos.
 -- const: SQL_LISTAR
-SELECT identificacion, nombres, apellidos, registro_medico, id_supervisor
+SELECT identificacion, nombres, apellidos, registro_medico
 FROM medico
 ORDER BY apellidos, nombres;
 
 -- HU16 (obtener) - Un médico por identificación.
 -- const: SQL_OBTENER
-SELECT identificacion, nombres, apellidos, registro_medico, id_supervisor
+SELECT identificacion, nombres, apellidos, registro_medico
 FROM medico
 WHERE identificacion = %s;
 
@@ -521,13 +521,13 @@ ORDER BY dia, hora_inicio;
 
 -- HU16 (guardar) - Alta del médico.
 -- const: SQL_INSERTAR
-INSERT INTO medico (identificacion, nombres, apellidos, registro_medico, id_supervisor)
-VALUES (%s, %s, %s, %s, %s);
+INSERT INTO medico (identificacion, nombres, apellidos, registro_medico)
+VALUES (%s, %s, %s, %s);
 
 -- HU16 (guardar) - Cambio de datos del médico.
 -- const: SQL_ACTUALIZAR
 UPDATE medico
-SET nombres = %s, apellidos = %s, registro_medico = %s, id_supervisor = %s
+SET nombres = %s, apellidos = %s, registro_medico = %s
 WHERE identificacion = %s;
 
 -- HU16 (guardar) - Reemplazo de especialidades y teléfonos: borrar, volver a insertar.

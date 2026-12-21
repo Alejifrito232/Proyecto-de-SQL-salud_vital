@@ -44,15 +44,15 @@ INSERT INTO servicio (codigo, nombre, costo) VALUES
     ('SV08', 'Nebulizacion', 22000);
 
 
-INSERT INTO medico (identificacion, nombres, apellidos, registro_medico, id_supervisor) VALUES
-    ('M001', 'Carlos Arturo', 'Ospina Ramirez', 'TM-45821', NULL),
-    ('M003', 'Jorge Ivan', 'Betancur Gil', 'TM-51207', NULL),
-    ('M006', 'Marcela', 'Valencia Hincapie', 'TM-47702', NULL),
-    ('M007', 'Julian David', 'Escobar Marulanda', 'TM-33956', NULL),
-    ('M002', 'Ana Milena', 'Riascos Castro', 'TM-38114', 'M001'),
-    ('M004', 'Luisa Fernanda', 'Cardona Escobar', 'TM-29540', 'M001'),
-    ('M005', 'Andres Felipe', 'Quintero Londono', 'TM-60318', 'M002'),
-    ('M008', 'Norma Edilma', 'Villadiego Rojas', 'TM-58123', 'M004');
+INSERT INTO medico (identificacion, nombres, apellidos, registro_medico) VALUES
+    ('M001', 'Carlos Arturo', 'Ospina Ramirez', 'TM-45821'),
+    ('M003', 'Jorge Ivan', 'Betancur Gil', 'TM-51207'),
+    ('M006', 'Marcela', 'Valencia Hincapie', 'TM-47702'),
+    ('M007', 'Julian David', 'Escobar Marulanda', 'TM-33956'),
+    ('M002', 'Ana Milena', 'Riascos Castro', 'TM-38114'),
+    ('M004', 'Luisa Fernanda', 'Cardona Escobar', 'TM-29540'),
+    ('M005', 'Andres Felipe', 'Quintero Londono', 'TM-60318'),
+    ('M008', 'Norma Edilma', 'Villadiego Rojas', 'TM-58123');
 
 INSERT INTO medico_telefono (id_medico, telefono) VALUES
     ('M001', '310 456 7890'),
@@ -155,22 +155,22 @@ INSERT INTO descuento_convenio (codigo_convenio, codigo_tipo, porcentaje) VALUES
     ('CNV02', 'TC04', 25),
     ('CNV03', 'TC02', 30);
 
-INSERT INTO paciente (identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio, ciudad, categoria, id_codeudor) VALUES
-    ('1012345678', 'Maria Fernanda', 'Rodriguez Paz', '1990-05-14', 'Calle 27 #4-12', 'Centro', 'Tulua', 'AFILIADO', NULL),
-    ('1023456789', 'John Esteban', 'Marin Cardona', '1985-11-02', 'Carrera 4 #25-30', 'San Francisco', 'Tulua', 'AFILIADO', '1012345678'),
-    ('1102345678', 'Angie Vanessa', 'Hurtado Ruiz', '1998-07-21', 'Calle 30 #6-45', 'Boston', 'Cali', 'AFILIADO', NULL),
-    ('52345678', 'Lady Diane', 'Mosquera Cordoba', '1976-03-08', 'Calle 5 #10-22', 'Versalles', 'Cali', 'AFILIADO', NULL),
-    ('1098765432', 'Samuel', 'Ospina Duque', '2001-09-30', 'Carrera 5 #23-67', 'Centro', 'Tulua', 'AFILIADO', NULL),
-    ('1034567890', 'Diana Marcela', 'Tabares Gil', '1988-01-17', 'Calle 28 #3-11', 'Santa Teresita', 'Tulua', 'CONVENIO', NULL),
-    ('1045678901', 'Fernando Ariel', 'Cuervo Zuluaga', '1970-12-05', 'Calle 15 #8-40', 'La Arcadia', 'Tulua', 'CONVENIO', '1034567890'),
-    ('1056789012', 'Yurani Andrea', 'Arboleda Mina', '1995-06-23', 'Carrera 2 #45-88', 'Siloe', 'Cali', 'CONVENIO', NULL),
-    ('1067890123', 'Wilson Albeiro', 'Cortes Palacios', '1962-04-11', 'Calle 9 #12-34', 'El Retiro', 'Tulua', 'CONVENIO', NULL),
-    ('1078901234', 'Katherine', 'Serna Blandon', '1992-08-19', 'Carrera 6 #30-15', 'Ciudad Jardin', 'Tulua', 'CONVENIO', NULL),
-    ('1089012345', 'Ever Jesus', 'Lozano Piragauta', '1958-02-27', 'Calle 45 #7-90', 'Florencia', 'Cali', 'CONVENIO', NULL),
-    ('1112345670', 'Carlos Mario', 'Guevara Rios', '1980-10-03', 'Calle 20 #1-33', 'Centro', 'Tulua', 'PARTICULAR', NULL),
-    ('1123456701', 'Luz Amparo', 'Sepulveda Arroyave', '1955-03-19', 'Carrera 3 #55-12', 'Guaduales', 'Tulua', 'PARTICULAR', '1112345670'),
-    ('1134567012', 'Sebastian', 'Cardenas Ocampo', '2005-11-28', 'Calle 12 #9-08', 'La Floresta', 'Cali', 'PARTICULAR', NULL),
-    ('1145670123', 'Marta Lucia', 'Osorio Franco', '1973-07-09', 'Carrera 8 #40-51', 'Panamericano', 'Tulua', 'PARTICULAR', NULL);
+INSERT INTO paciente (identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio, ciudad, categoria) VALUES
+    ('1012345678', 'Maria Fernanda', 'Rodriguez Paz', '1990-05-14', 'Calle 27 #4-12', 'Centro', 'Tulua', 'AFILIADO'),
+    ('1023456789', 'John Esteban', 'Marin Cardona', '1985-11-02', 'Carrera 4 #25-30', 'San Francisco', 'Tulua', 'AFILIADO'),
+    ('1102345678', 'Angie Vanessa', 'Hurtado Ruiz', '1998-07-21', 'Calle 30 #6-45', 'Boston', 'Cali', 'AFILIADO'),
+    ('52345678', 'Lady Diane', 'Mosquera Cordoba', '1976-03-08', 'Calle 5 #10-22', 'Versalles', 'Cali', 'AFILIADO'),
+    ('1098765432', 'Samuel', 'Ospina Duque', '2001-09-30', 'Carrera 5 #23-67', 'Centro', 'Tulua', 'AFILIADO'),
+    ('1034567890', 'Diana Marcela', 'Tabares Gil', '1988-01-17', 'Calle 28 #3-11', 'Santa Teresita', 'Tulua', 'CONVENIO'),
+    ('1045678901', 'Fernando Ariel', 'Cuervo Zuluaga', '1970-12-05', 'Calle 15 #8-40', 'La Arcadia', 'Tulua', 'CONVENIO'),
+    ('1056789012', 'Yurani Andrea', 'Arboleda Mina', '1995-06-23', 'Carrera 2 #45-88', 'Siloe', 'Cali', 'CONVENIO'),
+    ('1067890123', 'Wilson Albeiro', 'Cortes Palacios', '1962-04-11', 'Calle 9 #12-34', 'El Retiro', 'Tulua', 'CONVENIO'),
+    ('1078901234', 'Katherine', 'Serna Blandon', '1992-08-19', 'Carrera 6 #30-15', 'Ciudad Jardin', 'Tulua', 'CONVENIO'),
+    ('1089012345', 'Ever Jesus', 'Lozano Piragauta', '1958-02-27', 'Calle 45 #7-90', 'Florencia', 'Cali', 'CONVENIO'),
+    ('1112345670', 'Carlos Mario', 'Guevara Rios', '1980-10-03', 'Calle 20 #1-33', 'Centro', 'Tulua', 'PARTICULAR'),
+    ('1123456701', 'Luz Amparo', 'Sepulveda Arroyave', '1955-03-19', 'Carrera 3 #55-12', 'Guaduales', 'Tulua', 'PARTICULAR'),
+    ('1134567012', 'Sebastian', 'Cardenas Ocampo', '2005-11-28', 'Calle 12 #9-08', 'La Floresta', 'Cali', 'PARTICULAR'),
+    ('1145670123', 'Marta Lucia', 'Osorio Franco', '1973-07-09', 'Carrera 8 #40-51', 'Panamericano', 'Tulua', 'PARTICULAR');
 
 INSERT INTO paciente_telefono (id_paciente, telefono) VALUES
     ('1012345678', '310 111 2233'),

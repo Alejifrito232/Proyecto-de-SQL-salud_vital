@@ -17,7 +17,7 @@ SQL_LISTAR = """
 # HU02 (obtener) - Trae un paciente por su identificación.
 SQL_OBTENER = """
     SELECT identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio,
-           ciudad, categoria, id_codeudor
+           ciudad, categoria
     FROM paciente
     WHERE identificacion = %s
 """
@@ -49,15 +49,15 @@ SQL_CONVENIO = """
 # HU02 (guardar, paciente nuevo) - Inserta la fila principal del paciente.
 SQL_INSERTAR = """
     INSERT INTO paciente (identificacion, nombres, apellidos, fecha_nacimiento,
-                          calle, barrio, ciudad, categoria, id_codeudor)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                          calle, barrio, ciudad, categoria)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
 """
 
 # HU02 (guardar, paciente existente) - Actualiza los datos del paciente.
 SQL_ACTUALIZAR = """
     UPDATE paciente
     SET nombres = %s, apellidos = %s, fecha_nacimiento = %s, calle = %s,
-        barrio = %s, ciudad = %s, categoria = %s, id_codeudor = %s
+        barrio = %s, ciudad = %s, categoria = %s
     WHERE identificacion = %s
 """
 
@@ -157,11 +157,6 @@ def detalle(identificacion):
     datos['afiliado'] = filas[0] if filas else None
     filas = consultar(SQL_CONVENIO, (identificacion,))
     datos['convenio'] = filas[0] if filas else None
-    datos['codeudor'] = ''
-    if paciente['id_codeudor']:
-        codeudor = obtener(paciente['id_codeudor'])
-        if codeudor:
-            datos['codeudor'] = codeudor['nombres'] + ' ' + codeudor['apellidos']
     return datos
 
 
@@ -189,8 +184,6 @@ def validar(datos):
         return 'Un paciente AFILIADO debe traer aseguradora y número de afiliación.'
     if datos['categoria'] == 'CONVENIO' and (not datos['codigo_convenio'] or not datos['codigo_carnet']):
         return 'Un paciente CONVENIO debe traer convenio y número de carnet.'
-    if datos['id_codeudor'] == datos['identificacion']:
-        return 'El codeudor no puede ser el mismo paciente.'
     return ''
 
 
@@ -202,7 +195,7 @@ def guardar(datos, telefonos, es_nuevo):
         return False, error
     fila = (datos['identificacion'], datos['nombres'], datos['apellidos'],
             datos['fecha_nacimiento'], datos['calle'], datos['barrio'],
-            datos['ciudad'], datos['categoria'], datos['id_codeudor'] or None)
+            datos['ciudad'], datos['categoria']))
     if es_nuevo:
         operaciones = [(SQL_INSERTAR, fila)]
     else:

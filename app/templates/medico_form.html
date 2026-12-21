@@ -11,18 +11,6 @@
         <label>Apellidos <input type="text" name="apellidos" value="{{ medico.apellidos if medico else '' }}" required></label>
         <label>Registro médico
             <input type="text" name="registro_medico" value="{{ medico.registro_medico if medico else '' }}" required></label>
-        <label>Supervisor (opcional)
-            <select name="id_supervisor">
-                <option value="">—</option>
-                {% for m in otros %}
-                {% if not medico or m.identificacion != medico.identificacion %}
-                <option value="{{ m.identificacion }}"
-                        {% if medico and medico.id_supervisor == m.identificacion %}selected{% endif %}>
-                    {{ m.apellidos }}, {{ m.nombres }}</option>
-                {% endif %}
-                {% endfor %}
-            </select>
-        </label>
         <fieldset>
             <legend>Especialidades (al menos una)</legend>
             {% for e in especialidades %}

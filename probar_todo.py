@@ -75,7 +75,7 @@ def preparar():
     pacientes.guardar(
         {'identificacion': 'TESTPAC01', 'nombres': 'Usuario', 'apellidos': 'De Prueba',
          'fecha_nacimiento': date(1990, 1, 1), 'calle': 'Calle Test', 'barrio': 'Barrio',
-         'ciudad': 'Tuluá', 'categoria': 'PARTICULAR', 'id_codeudor': '',
+         'ciudad': 'Tuluá', 'categoria': 'PARTICULAR',
          'codigo_aseguradora': '', 'numero_afiliacion': '', 'codigo_convenio': '',
          'codigo_carnet': ''}, [], True)
 
@@ -99,7 +99,7 @@ def main():
         pacientes.guardar(
             {'identificacion': 'TESTPAC02', 'nombres': 'Borrar', 'apellidos': 'Prueba',
              'fecha_nacimiento': date(1995, 5, 5), 'calle': 'Calle', 'barrio': 'Barrio',
-             'ciudad': 'Tuluá', 'categoria': 'AFILIADO', 'id_codeudor': '',
+             'ciudad': 'Tuluá', 'categoria': 'AFILIADO',
              'codigo_aseguradora': 'ASEG01', 'numero_afiliacion': 'TEST-0002',
              'codigo_convenio': '', 'codigo_carnet': ''}, ['300 000 0002'], True)
         ok, _msg = pacientes.eliminar('TESTPAC02')

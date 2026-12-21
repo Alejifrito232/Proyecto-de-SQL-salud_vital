@@ -37,20 +37,15 @@ CREATE TABLE paciente (
     barrio VARCHAR(60) NOT NULL,
     ciudad VARCHAR(60) NOT NULL,
     categoria VARCHAR(10) NOT NULL
-        CHECK (categoria IN ('AFILIADO', 'PARTICULAR', 'CONVENIO')),
-    id_codeudor VARCHAR(20) NULL
-        REFERENCES paciente (identificacion),
-    CONSTRAINT ck_paciente_codeudor CHECK (id_codeudor <> identificacion)
+        CHECK (categoria IN ('AFILIADO', 'PARTICULAR', 'CONVENIO'))
 );
 
 CREATE TABLE medico (
     identificacion VARCHAR(20) PRIMARY KEY,
     nombres VARCHAR(80) NOT NULL,
     apellidos VARCHAR(80) NOT NULL,
-    registro_medico VARCHAR(30) NOT NULL UNIQUE,
-    id_supervisor VARCHAR(20) NULL
-        REFERENCES medico (identificacion),
-    CONSTRAINT ck_medico_supervisor CHECK (id_supervisor <> identificacion)
+    registro_medico VARCHAR(30) NOT NULL UNIQUE
+
 );
 
 CREATE TABLE empresa_telefono (
