@@ -211,7 +211,7 @@ def paciente_detalle(identificacion):
 @app.route('/pacientes/<identificacion>/eliminar', methods=['POST'])
 @rol_requerido('recepcionista')
 def paciente_eliminar(identificacion):
-    # HU02 - Eliminar paciente (la base lo impide si tiene citas o es codeudor).
+    # HU02 - Eliminar paciente (la base lo impide si tiene citas).
     try:
         operacion = pacientes.eliminar(identificacion)
     except psycopg2.Error as error:
@@ -576,7 +576,7 @@ def admin_medico_nuevo():
             'identificacion': texto('identificacion'),
             'nombres': texto('nombres'),
             'apellidos': texto('apellidos'),
-            'registro_medico': texto('registro_medico')
+            'registro_medico': texto('registro_medico'),
         }
         especialidades = request.form.getlist('especialidades')
         try:
@@ -608,7 +608,7 @@ def admin_medico_editar(identificacion):
             'identificacion': identificacion,
             'nombres': texto('nombres'),
             'apellidos': texto('apellidos'),
-            'registro_medico': texto('registro_medico')
+            'registro_medico': texto('registro_medico'),
         }
         # Si algo falla, el formulario se muestra con lo que se acaba de escribir.
         marcadas = request.form.getlist('especialidades')

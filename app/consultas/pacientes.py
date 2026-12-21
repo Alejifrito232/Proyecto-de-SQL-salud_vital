@@ -98,7 +98,7 @@ SQL_INSERTAR_CONVENIO = """
 """
 
 # HU02 (eliminar) - Borra la fila principal del paciente. Antes se borran sus
-# teléfonos y su subtipo; si tiene consultas o es codeudor de otro paciente,
+# teléfonos y su subtipo; si tiene consultas,
 # la llave foránea lo impide (ForeignKeyViolation) y no se borra nada.
 SQL_ELIMINAR = """
     DELETE FROM paciente
@@ -145,7 +145,7 @@ def calcular_edad(fecha_nacimiento):
 
 
 def detalle(identificacion):
-    # HU02 - Ficha completa: datos + edad + teléfonos + subtipo + codeudor.
+    # HU02 - Ficha completa: datos + edad + teléfonos + subtipo.
     # Se usan varias consultas sencillas y se combinan en Python.
     paciente = obtener(identificacion)
     if paciente is None:
@@ -195,7 +195,7 @@ def guardar(datos, telefonos, es_nuevo):
         return False, error
     fila = (datos['identificacion'], datos['nombres'], datos['apellidos'],
             datos['fecha_nacimiento'], datos['calle'], datos['barrio'],
-            datos['ciudad'], datos['categoria']))
+            datos['ciudad'], datos['categoria'])
     if es_nuevo:
         operaciones = [(SQL_INSERTAR, fila)]
     else:
@@ -219,7 +219,7 @@ def guardar(datos, telefonos, es_nuevo):
 
 def eliminar(identificacion):
     # HU02 - Elimina al paciente en UNA transacción: teléfonos, subtipo y
-    # paciente. Si tiene citas o es codeudor, la base lanza ForeignKeyViolation,
+    # paciente. Si tiene citas, la base lanza ForeignKeyViolation,
     # se hace rollback y la aplicación muestra "hay registros en uso".
     transaccion([(SQL_BORRAR_TELEFONOS, (identificacion,)),
                  (SQL_BORRAR_AFILIADO, (identificacion,)),
