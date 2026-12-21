@@ -68,7 +68,7 @@ SQL_TOP_SERVICIOS = """
     WHERE (%s = '' OR c.fecha >= %s) AND (%s = '' OR c.fecha <= %s)
     GROUP BY s.codigo, s.nombre
     ORDER BY unidades DESC
-    LIMIT 10
+    FETCH FIRST 10 ROWS ONLY
 """
 
 # HU22 (tasa_cancelacion) parte 1 - Citas canceladas del periodo.
