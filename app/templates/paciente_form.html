@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block titulo %}Paciente — HU02{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>{% if es_nuevo %}Nuevo{% else %}Editar{% endif %} paciente</h2>
+    <p>Los datos extra dependen de la categoría: afiliado pide aseguradora,
+       convenio pide convenio y carnet; particular no agrega nada.</p>
+    <form method="post">
+        <label>Identificación
+            <input type="text" name="identificacion" value="{{ v.get('identificacion', '') }}"
+                   {% if not es_nuevo %}readonly{% endif %} required>
+        </label>
+        <label>Nombres <input type="text" name="nombres" value="{{ v.get('nombres', '') }}" required></label>
+        <label>Apellidos <input type="text" name="apellidos" value="{{ v.get('apellidos', '') }}" required></label>
+        <label>Fecha de nacimiento
+            <input type="date" name="fecha_nacimiento"
+                   value="{{ v.get('fecha_nacimiento', '') or '' }}"></label>
+        <label>Calle <input type="text" name="calle" value="{{ v.get('calle', '') }}" required></label>
+        <label>Barrio <input type="text" name="barrio" value="{{ v.get('barrio', '') }}" required></label>
+        <label>Ciudad <input type="text" name="ciudad" value="{{ v.get('ciudad', '') }}" required></label>
+        <label>Categoría
+            <select name="categoria">
+                {% for cat in ['AFILIADO', 'PARTICULAR', 'CONVENIO'] %}
+                <option value="{{ cat }}" {% if v.get('categoria') == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Codeudor (opcional, identificación)
+            <input type="text" name="id_codeudor" value="{{ v.get('id_codeudor', '') }}">
+        </label>
+        <fieldset>
+            <legend>Si es AFILIADO</legend>
+            <label>Aseguradora
+                <select name="codigo_aseguradora">
+                    <option value="">—</option>
+                    {% for a in aseguradoras %}
+                    <option value="{{ a.codigo }}" {% if v.get('codigo_aseguradora') == a.codigo %}selected{% endif %}>
+                        {{ a.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Número de afiliación
+                <input type="text" name="numero_afiliacion" value="{{ v.get('numero_afiliacion', '') }}"></label>
+        </fieldset>
+        <fieldset>
+            <legend>Si es CONVENIO</legend>
+            <label>Convenio
+                <select name="codigo_convenio">
+                    <option value="">—</option>
+                    {% for c in convenios %}
+                    <option value="{{ c.codigo }}" {% if v.get('codigo_convenio') == c.codigo %}selected{% endif %}>
+                        {{ c.codigo }} — {{ c.empresa }} ({{ c.fecha_inicio }} a {{ c.fecha_fin }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Carnet
+                <input type="text" name="codigo_carnet" value="{{ v.get('codigo_carnet', '') }}"></label>
+        </fieldset>
+        <label>Teléfonos (separados por coma)
+            <input type="text" name="telefonos" value="{{ v.get('telefonos', '') }}"></label>
+        <button type="submit">Guardar</button>
+        <a class="boton" href="{{ url_for('pacientes_lista') }}">Volver</a>
+    </form>
+</section>
+{% endblock %}

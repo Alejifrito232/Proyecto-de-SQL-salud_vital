@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Agendar cita — HU07{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU07 — Agendar cita</h2>
+    <p>La hora debe quedar dentro del horario del médico y sin cruzarse con
+       otra cita; si no, la aplicación lo rechaza.</p>
+    <form method="post">
+        <label>Identificación del paciente
+            <input type="text" name="identificacion" required></label>
+        <label>Médico
+            <select name="id_medico">
+                {% for m in medicos %}
+                <option value="{{ m.identificacion }}">{{ m.apellidos }}, {{ m.nombres }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Tipo de consulta
+            <select name="codigo_tipo">
+                {% for t in tipos %}
+                <option value="{{ t.codigo }}">{{ t.nombre }} — ${{ t.costo }} ({{ t.duracion_minutos }} min)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Fecha <input type="date" name="fecha" value="{{ hoy }}" required></label>
+        <label>Hora <input type="time" name="hora" required></label>
+        <button type="submit">Agendar</button>
+    </form>
+</section>
+{% endblock %}

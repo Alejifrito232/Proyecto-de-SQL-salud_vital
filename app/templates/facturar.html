@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Generar factura — HU12{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU12 — Factura de la consulta {{ datos.cita.codigo_consulta }}</h2>
+    <table>
+        <tr><th>Concepto</th><th>Valor</th></tr>
+        <tr><td>Consulta ({{ datos.cita.codigo_tipo }})</td><td>${{ datos.cita.costo_aplicado }}</td></tr>
+        <tr><td>Descuento convenio</td><td>{{ datos.cita.descuento_aplicado }} %</td></tr>
+        <tr><td>Valor de la consulta</td><td>${{ datos.valor_consulta }}</td></tr>
+        {% for c in datos.cargos %}
+        <tr><td>{{ c.servicio }} × {{ c.cantidad }}</td><td>${{ c.cantidad * c.precio_unitario }}</td></tr>
+        {% endfor %}
+        <tr><th>Total de la factura</th><th>${{ datos.total }}</th></tr>
+    </table>
+    {% if datos.cita.estado == 'EN_CURSO' %}
+    <h3>Registrar pago y facturar</h3>
+    <p>Si lo pagado es menor que el total, queda una deuda PENDIENTE por la diferencia.</p>
+    <form method="post">
+        <label>Valor pagado <input type="text" name="pagado" value="0" required></label>
+        <button type="submit">Generar factura</button>
+        <a class="boton" href="{{ url_for('facturar_lista') }}">Volver</a>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

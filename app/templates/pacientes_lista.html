@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Pacientes — HU02{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU02 — Pacientes</h2>
+    <form method="get" class="filtros">
+        <input type="text" name="q" value="{{ q }}" placeholder="identificación o nombre">
+        <button type="submit">Buscar</button>
+        <a class="boton" href="{{ url_for('paciente_nuevo') }}">Nuevo paciente</a>
+    </form>
+    <table>
+        <tr><th>Identificación</th><th>Nombres</th><th>Apellidos</th>
+            <th>Nacimiento</th><th>Ciudad</th><th>Categoría</th><th></th></tr>
+        {% for p in pacientes %}
+        <tr>
+            <td>{{ p.identificacion }}</td>
+            <td>{{ p.nombres }}</td>
+            <td>{{ p.apellidos }}</td>
+            <td>{{ p.fecha_nacimiento }}</td>
+            <td>{{ p.ciudad }}</td>
+            <td>{{ p.categoria }}</td>
+            <td>
+                <a href="{{ url_for('paciente_detalle', identificacion=p.identificacion) }}">ver</a> ·
+                <a href="{{ url_for('paciente_editar', identificacion=p.identificacion) }}">editar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block titulo %}Convenios — HU15{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU15 — Convenios, descuentos y beneficios</h2>
+    <h3>Convenios existentes</h3>
+    <table>
+        <tr><th>Código</th><th>Empresa</th><th>Vigencia</th><th></th></tr>
+        {% for c in lista %}
+        <tr>
+            <td>{{ c.codigo }}</td>
+            <td>{{ c.empresa }}</td>
+            <td>{{ c.fecha_inicio }} a {{ c.fecha_fin }}</td>
+            <td><a href="{{ url_for('admin_convenios', codigo=c.codigo) }}">administrar</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h3>Crear convenio</h3>
+    <form method="post" action="{{ url_for('admin_convenio_crear') }}">
+        <label>Código <input type="text" name="codigo" required></label>
+        <label>Empresa
+            <select name="nit">
+                {% for e in empresas %}<option value="{{ e.nit }}">{{ e.nombre }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Inicio <input type="date" name="fecha_inicio" required></label>
+        <label>Fin <input type="date" name="fecha_fin" required></label>
+        <button type="submit">Crear convenio</button>
+    </form>
+    {% if detalle %}
+    <h3>Detalle: {{ detalle.codigo }} — {{ detalle.empresa }}</h3>
+    <form method="post" action="{{ url_for('admin_convenio_fechas') }}" class="fila">
+        <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+        Renovar vigencia:
+        <label>Inicio <input type="date" name="fecha_inicio" value="{{ detalle.fecha_inicio }}"></label>
+        <label>Fin <input type="date" name="fecha_fin" value="{{ detalle.fecha_fin }}"></label>
+        <button type="submit">Guardar fechas</button>
+    </form>
+    <h4>Descuentos por tipo</h4>
+    <table>
+        <tr><th>Tipo</th><th>%</th><th></th></tr>
+        {% for d in detalle.descuentos %}
+        <tr>
+            <td>{{ d.tipo }}</td><td>{{ d.porcentaje }}</td>
+            <td>
+                <form method="post" action="{{ url_for('admin_descuento_quitar') }}">
+                    <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+                    <input type="hidden" name="codigo_tipo" value="{{ d.codigo_tipo }}">
+                    <button type="submit" class="peligro">quitar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('admin_descuento_agregar') }}" class="fila">
+        <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+        Nuevo descuento:
+        <select name="codigo_tipo">
+            {% for t in tipos %}<option value="{{ t.codigo }}">{{ t.nombre }}</option>{% endfor %}
+        </select>
+        <label>% <input type="text" name="porcentaje" value="10"></label>
+        <button type="submit">Agregar descuento</button>
+    </form>
+    <h4>Beneficios</h4>
+    <ul>
+        {% for b in detalle.beneficios %}
+        <li>
+            {{ b.beneficio }}
+            <form method="post" action="{{ url_for('admin_beneficio_quitar') }}" class="inline">
+                <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+                <input type="hidden" name="beneficio" value="{{ b.beneficio }}">
+                <button type="submit" class="peligro">quitar</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('admin_beneficio_agregar') }}" class="fila">
+        <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+        <label>Beneficio <input type="text" name="beneficio" required></label>
+        <button type="submit">Agregar beneficio</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_convenio_eliminar') }}">
+        <input type="hidden" name="codigo" value="{{ detalle.codigo }}">
+        <button type="submit" class="peligro">Eliminar convenio</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

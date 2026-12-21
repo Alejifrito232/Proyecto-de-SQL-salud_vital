@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block titulo %}Convenios — HU05{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU05 — Descuentos de convenios</h2>
+    <form method="get">
+        <input type="text" name="q" value="{{ q }}" placeholder="empresa o código de convenio">
+        <button type="submit">Buscar</button>
+    </form>
+    <table>
+        <tr><th>Código</th><th>Empresa</th><th>Vigencia</th><th>Estado</th><th></th></tr>
+        {% for c in lista %}
+        <tr>
+            <td>{{ c.codigo }}</td>
+            <td>{{ c.empresa }}</td>
+            <td>{{ c.fecha_inicio }} a {{ c.fecha_fin }}</td>
+            <td>{{ 'VIGENTE' if c.fecha_fin >= hoy else 'VENCIDO' }}</td>
+            <td><a href="{{ url_for('convenios_buscar', q=q, codigo=c.codigo) }}">ver descuentos</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if detalle %}
+    <h3>Convenio {{ detalle.codigo }} — {{ detalle.empresa }}</h3>
+    <h4>Descuentos por tipo de consulta</h4>
+    <table>
+        <tr><th>Tipo</th><th>Porcentaje</th></tr>
+        {% for d in detalle.descuentos %}
+        <tr><td>{{ d.tipo }}</td><td>{{ d.porcentaje }} %</td></tr>
+        {% endfor %}
+    </table>
+    <h4>Beneficios vigentes</h4>
+    <ul>
+        {% for b in detalle.beneficios %}<li>{{ b.beneficio }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% endblock %}

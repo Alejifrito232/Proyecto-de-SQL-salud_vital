@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block titulo %}Ocupación de médicos — HU21{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU21 — Ocupación de médicos</h2>
+    <p>Ocupación = horas atendidas ÷ horas disponibles en el periodo.</p>
+    <form method="get" class="filtros">
+        <label>Desde <input type="date" name="desde" value="{{ desde }}"></label>
+        <label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+        <select name="especialidad">
+            <option value="">Todas las especialidades</option>
+            {% for e in especialidades %}
+            <option value="{{ e.codigo }}" {% if e.codigo == especialidad %}selected{% endif %}>{{ e.nombre }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Consultar</button>
+    </form>
+    {% if filas %}
+    <table>
+        <tr><th>Médico</th><th>Horas atendidas</th><th>Horas disponibles</th><th>Ocupación</th></tr>
+        {% for f in filas %}
+        <tr>
+            <td>{{ f.nombre }}</td>
+            <td>{{ f.horas_atendidas }}</td>
+            <td>{{ f.horas_disponibles }}</td>
+            <td>{{ f.porcentaje }} %</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% elif filas is not none %}
+    <p>No hay médicos con horario para ese filtro.</p>
+    {% endif %}
+</section>
+{% endblock %}

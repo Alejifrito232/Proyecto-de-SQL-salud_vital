@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}Servicios adicionales — HU11{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU11 — Citas en curso (cargar servicios)</h2>
+    <table>
+        <tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Paciente</th>
+            <th>Médico</th><th>Turno</th><th></th></tr>
+        {% for c in citas %}
+        <tr>
+            <td>{{ c.codigo_consulta }}</td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.hora }}</td>
+            <td>{{ c.paciente }}</td>
+            <td>{{ c.medico }}</td>
+            <td>{{ c.numero_turno or '—' }}</td>
+            <td><a href="{{ url_for('cargo_agregar', codigo=c.codigo_consulta) }}">cargar servicio</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

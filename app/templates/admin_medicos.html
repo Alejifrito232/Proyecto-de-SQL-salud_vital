@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block titulo %}Médicos — HU16{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU16 — Médicos y horarios</h2>
+    <p><a class="boton" href="{{ url_for('admin_medico_nuevo') }}">Nuevo médico</a></p>
+    <table>
+        <tr><th>ID</th><th>Nombre</th><th>Registro médico</th><th>Supervisor</th><th></th></tr>
+        {% for m in medicos %}
+        <tr>
+            <td>{{ m.identificacion }}</td>
+            <td>{{ m.nombres }} {{ m.apellidos }}</td>
+            <td>{{ m.registro_medico }}</td>
+            <td>{{ m.id_supervisor or '—' }}</td>
+            <td><a href="{{ url_for('admin_medicos', codigo=m.identificacion) }}">horarios</a> ·
+                <a href="{{ url_for('admin_medico_editar', identificacion=m.identificacion) }}">editar</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if detalle %}
+    <h3>Horarios de {{ detalle.nombres }} {{ detalle.apellidos }}</h3>
+    <form method="post" action="{{ url_for('admin_franja_agregar', identificacion=detalle.identificacion) }}" class="fila">
+        <label>Día (1=lunes...7=domingo) <input type="number" name="dia" min="1" max="7" value="1"></label>
+        <label>Inicio <input type="time" name="hora_inicio" value="08:00"></label>
+        <label>Fin <input type="time" name="hora_fin" value="12:00"></label>
+        <button type="submit">Agregar franja</button>
+    </form>
+    <table>
+        <tr><th>Cons.</th><th>Día</th><th>De</th><th>Hasta</th><th></th></tr>
+        {% for f in detalle.franjas %}
+        <tr>
+            <td>{{ f.consecutivo }}</td>
+            <td>{{ f.dia }}</td>
+            <td>{{ f.hora_inicio }}</td>
+            <td>{{ f.hora_fin }}</td>
+            <td>
+                <form method="post" action="{{ url_for('admin_franja_eliminar') }}" class="inline">
+                    <input type="hidden" name="id_medico" value="{{ detalle.identificacion }}">
+                    <input type="hidden" name="consecutivo" value="{{ f.consecutivo }}">
+                    <button type="submit" class="peligro">quitar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h3>Especialidades y teléfonos</h3>
+    <p>Especialidades: {% for e in detalle.especialidades %}{{ e.nombre }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    <p>Teléfonos: {{ detalle.telefonos|join(', ') }}</p>
+    <form method="post" action="{{ url_for('admin_medico_eliminar', identificacion=detalle.identificacion) }}">
+        <button type="submit" class="peligro">Eliminar médico</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

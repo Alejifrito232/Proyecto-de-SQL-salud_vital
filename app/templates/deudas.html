@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Deudas — HU13{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU13 — Deudas pendientes</h2>
+    <form method="get">
+        <input type="text" name="q" value="{{ q }}" placeholder="identificación del paciente">
+        <button type="submit">Filtrar</button>
+    </form>
+    <table>
+        <tr><th>Factura</th><th>Paciente</th><th>Fecha registro</th>
+            <th>Fecha factura</th><th>Valor</th><th></th></tr>
+        {% for d in deudas %}
+        <tr>
+            <td>{{ d.numero_factura }}</td>
+            <td>{{ d.paciente }} ({{ d.id_paciente }})</td>
+            <td>{{ d.fecha_registro }}</td>
+            <td>{{ d.fecha_factura }}</td>
+            <td>${{ d.valor }}</td>
+            <td>
+                <form method="post" action="{{ url_for('deuda_pagar', numero=d.numero_factura) }}">
+                    <button type="submit">Marcar PAGADA</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not deudas %}
+    <p>No hay deudas pendientes.</p>
+    {% endif %}
+</section>
+{% endblock %}

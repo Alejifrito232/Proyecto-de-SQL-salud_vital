@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titulo %}Registrar llegada — HU09{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU09 — Registrar llegada</h2>
+    <form method="post">
+        <label>Identificación del paciente
+            <input type="text" name="identificacion" required></label>
+        <button type="submit" name="buscar" value="1">Buscar citas de hoy</button>
+    </form>
+    {% if pendientes is not none %}
+        {% if pendientes %}
+        <h3>Citas pendientes hoy ({{ hoy }})</h3>
+        <table>
+            <tr><th>Código</th><th>Hora</th><th>Tipo</th><th>Médico</th><th></th></tr>
+            {% for c in pendientes %}
+            <tr>
+                <td>{{ c.codigo_consulta }}</td>
+                <td>{{ c.hora }}</td>
+                <td>{{ c.tipo }}</td>
+                <td>{{ c.medico }}</td>
+                <td>
+                    <form method="post">
+                        <button type="submit" name="confirmar" value="{{ c.codigo_consulta }}">Registrar llegada</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="mensaje error">No hay citas PROGRAMADA para este paciente hoy.</p>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

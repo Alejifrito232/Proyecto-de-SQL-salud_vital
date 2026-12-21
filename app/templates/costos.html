@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titulo %}Costos — HU04{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU04 — Costo por tipo de consulta</h2>
+    <table>
+        <tr><th>Código</th><th>Tipo</th><th>Costo vigente</th><th>Duración (min)</th></tr>
+        {% for t in tipos %}
+        <tr>
+            <td>{{ t.codigo }}</td>
+            <td>{{ t.nombre }}</td>
+            <td>${{ t.costo }}</td>
+            <td>{{ t.duracion_minutos }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

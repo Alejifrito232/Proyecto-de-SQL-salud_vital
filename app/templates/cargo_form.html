@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Cargar cargo — HU11{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU11 — Consulta {{ cita.codigo_consulta if cita else '' }}</h2>
+    {% if cita %}
+    <p>Estado: <b>{{ cita.estado }}</b> · Costo consulta: ${{ cita.costo_aplicado }}
+       · Descuento: {{ cita.descuento_aplicado }} %</p>
+    {% endif %}
+    <h3>Cargos actuales</h3>
+    <table>
+        <tr><th>Consec.</th><th>Servicio</th><th>Cantidad</th><th>Precio unit.</th></tr>
+        {% for c in cargos %}
+        <tr>
+            <td>{{ c.consecutivo }}</td>
+            <td>{{ c.servicio }}</td>
+            <td>{{ c.cantidad }}</td>
+            <td>${{ c.precio_unitario }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h3>Agregar servicio</h3>
+    <form method="post">
+        <label>Servicio
+            <select name="codigo_servicio">
+                {% for s in servicios %}
+                <option value="{{ s.codigo }}">{{ s.nombre }} — ${{ s.costo }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Cantidad <input type="number" name="cantidad" value="1" min="1" required></label>
+        <button type="submit">Agregar cargo</button>
+        <a class="boton" href="{{ url_for('cargos_lista') }}">Volver</a>
+    </form>
+</section>
+{% endblock %}

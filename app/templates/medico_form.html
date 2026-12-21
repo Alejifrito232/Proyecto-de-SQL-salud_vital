@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block titulo %}Médico — HU16{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>{% if es_nuevo %}Nuevo{% else %}Editar{% endif %} médico</h2>
+    <form method="post">
+        <label>Identificación
+            <input type="text" name="identificacion" value="{{ medico.identificacion if medico else '' }}"
+                   {% if not es_nuevo %}readonly{% endif %} required></label>
+        <label>Nombres <input type="text" name="nombres" value="{{ medico.nombres if medico else '' }}" required></label>
+        <label>Apellidos <input type="text" name="apellidos" value="{{ medico.apellidos if medico else '' }}" required></label>
+        <label>Registro médico
+            <input type="text" name="registro_medico" value="{{ medico.registro_medico if medico else '' }}" required></label>
+        <label>Supervisor (opcional)
+            <select name="id_supervisor">
+                <option value="">—</option>
+                {% for m in otros %}
+                {% if not medico or m.identificacion != medico.identificacion %}
+                <option value="{{ m.identificacion }}"
+                        {% if medico and medico.id_supervisor == m.identificacion %}selected{% endif %}>
+                    {{ m.apellidos }}, {{ m.nombres }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </label>
+        <fieldset>
+            <legend>Especialidades (al menos una)</legend>
+            {% for e in especialidades %}
+            <label class="check">
+                <input type="checkbox" name="especialidades" value="{{ e.codigo }}"
+                       {% if e.codigo in (especiales_marcadas or []) %}checked{% endif %}> {{ e.nombre }}
+            </label>
+            {% endfor %}
+        </fieldset>
+        <label>Teléfonos (separados por coma)
+            <input type="text" name="telefonos" value="{{ telefono_texto }}"></label>
+        <button type="submit">Guardar</button>
+        <a class="boton" href="{{ url_for('admin_medicos') }}">Volver</a>
+    </form>
+</section>
+{% endblock %}

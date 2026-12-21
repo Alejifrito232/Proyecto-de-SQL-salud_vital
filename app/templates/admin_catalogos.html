@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block titulo %}Catálogos — HU17{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU17 — Catálogos</h2>
+    <p>Nada de códigos ni nombres repetidos (la base lo evita con sus llaves únicas).
+       Si un registro está en uso, no se deja eliminar.</p>
+
+    {% macro bloque(catalogo, titulo, filas, clave_pk, columnas, campos) %}
+    <h3>{{ titulo }}</h3>
+    <table>
+        <tr>
+            {% for t in columnas %}<th>{{ t }}</th>{% endfor %}
+            <th>Cambiar</th><th>Borrar</th>
+        </tr>
+        {% for fila in filas %}
+        <tr>
+            {% for col in columnas %}<td>{{ fila[col] }}</td>{% endfor %}
+            <td>
+                <form method="post" action="{{ url_for('admin_catalogo_actualizar') }}" class="inline">
+                    <input type="hidden" name="catalogo" value="{{ catalogo }}">
+                    <input type="hidden" name="codigo" value="{{ fila[clave_pk] }}">
+                    {% for campo in campos %}
+                    <input type="text" name="{{ campo }}" placeholder="{{ campo }}"
+                           value="{{ telefonos[fila[clave_pk]]|join(',') if campo == 'telefonos'
+                                    else (fila[campo] if campo in fila else '') }}">
+                    {% endfor %}
+                    <button type="submit">ok</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" action="{{ url_for('admin_catalogo_eliminar') }}" class="inline">
+                    <input type="hidden" name="catalogo" value="{{ catalogo }}">
+                    <input type="hidden" name="codigo" value="{{ fila[clave_pk] }}">
+                    <button type="submit" class="peligro">eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('admin_catalogo_crear') }}" class="fila">
+        <input type="hidden" name="catalogo" value="{{ catalogo }}">
+        <input type="text" name="{{ clave_pk }}" placeholder="{{ clave_pk }}" required>
+        {% for campo in campos %}
+        <input type="text" name="{{ campo }}" placeholder="{{ campo }}">
+        {% endfor %}
+        <button type="submit">Crear</button>
+    </form>
+    {% endmacro %}
+
+    {{ bloque('aseguradora', 'Aseguradoras', listas['aseguradora'], 'codigo',
+              ['codigo', 'nombre'], ['nombre']) }}
+    {{ bloque('especialidad', 'Especialidades', listas['especialidad'], 'codigo',
+              ['codigo', 'nombre'], ['nombre']) }}
+    {{ bloque('servicio', 'Servicios', listas['servicio'], 'codigo',
+              ['codigo', 'nombre', 'costo'], ['nombre', 'costo']) }}
+    {{ bloque('tipo_consulta', 'Tipos de consulta', listas['tipo_consulta'], 'codigo',
+              ['codigo', 'nombre', 'costo', 'duracion_minutos'], ['nombre', 'costo', 'duracion_minutos']) }}
+    {{ bloque('empresa', 'Empresas', listas['empresa'], 'nit',
+              ['nit', 'nombre'], ['nombre', 'telefonos']) }}
+</section>
+{% endblock %}

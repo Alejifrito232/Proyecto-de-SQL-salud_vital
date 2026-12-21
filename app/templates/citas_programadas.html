@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}Cancelar cita — HU08{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU08 — Citas programadas (cancelación)</h2>
+    <p>Cancelar deja la cita en estado CANCELADA, nunca se borra; el horario vuelve a quedar libre.</p>
+    <table>
+        <tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Paciente</th>
+            <th>Médico</th><th>Tipo</th><th></th></tr>
+        {% for c in citas %}
+        <tr>
+            <td>{{ c.codigo_consulta }}</td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.hora }}</td>
+            <td>{{ c.paciente }} ({{ c.id_paciente }})</td>
+            <td>{{ c.medico }}</td>
+            <td>{{ c.codigo_tipo }}</td>
+            <td>
+                <form method="post" action="{{ url_for('cancelar', codigo=c.codigo_consulta) }}">
+                    <button type="submit" class="peligro">Cancelar cita</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

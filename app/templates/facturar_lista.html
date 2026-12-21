@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titulo %}Facturar — HU12{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU12 — Citas en curso para facturar</h2>
+    <table>
+        <tr><th>Código</th><th>Fecha</th><th>Paciente</th><th>Médico</th><th></th></tr>
+        {% for c in citas %}
+        <tr>
+            <td>{{ c.codigo_consulta }}</td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.paciente }}</td>
+            <td>{{ c.medico }}</td>
+            <td><a href="{{ url_for('facturar', codigo=c.codigo_consulta) }}">ver factura</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

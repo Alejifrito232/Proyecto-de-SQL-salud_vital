@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block titulo %}Menú — Salud Vital{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>Menú de {{ rol }}</h2>
+    <ul class="menu">
+        {% for titulo, url in menu %}
+        <li><a href="{{ url }}">{{ titulo }}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

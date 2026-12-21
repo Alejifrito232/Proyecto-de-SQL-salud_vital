@@ -1,0 +1,21 @@
+# Entorno virtual y Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Variables de entorno reales (no subir contraseñas)
+.env
+
+# Editores y SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Bases de datos locales de prueba
+*.db
+*.sqlite

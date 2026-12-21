@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Servicios y especialidades — HU18{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU18 — Servicios ofertados</h2>
+    <table>
+        <tr><th>Código</th><th>Servicio</th><th>Costo</th></tr>
+        {% for s in servicios %}
+        <tr><td>{{ s.codigo }}</td><td>{{ s.nombre }}</td><td>${{ s.costo }}</td></tr>
+        {% endfor %}
+    </table>
+    <h2>Especialidades con sus médicos</h2>
+    <table>
+        <tr><th>Especialidad</th><th>Médicos</th></tr>
+        {% for codigo, dato in agrupadas.items() %}
+        <tr>
+            <td>{{ dato.nombre }}</td>
+            <td>{{ dato.medicos|join(' · ') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

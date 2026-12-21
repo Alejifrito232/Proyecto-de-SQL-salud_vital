@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Ficha del paciente — HU02{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>{{ paciente.nombres }} {{ paciente.apellidos }}</h2>
+    <table>
+        <tr><th>Identificación</th><td>{{ paciente.identificacion }}</td></tr>
+        <tr><th>Edad (calculada)</th><td>{{ paciente.edad }} años</td></tr>
+        <tr><th>Nacimiento</th><td>{{ paciente.fecha_nacimiento }}</td></tr>
+        <tr><th>Dirección</th><td>{{ paciente.calle }}, {{ paciente.barrio }}, {{ paciente.ciudad }}</td></tr>
+        <tr><th>Categoría</th><td>{{ paciente.categoria }}</td></tr>
+        <tr><th>Teléfonos</th><td>{{ paciente.telefonos|join(', ') }}</td></tr>
+        {% if paciente.afiliado %}
+        <tr><th>Aseguradora</th><td>{{ paciente.afiliado.aseguradora }} ({{ paciente.afiliado.numero_afiliacion }})</td></tr>
+        {% endif %}
+        {% if paciente.convenio %}
+        <tr><th>Convenio</th><td>{{ paciente.convenio.codigo_convenio }} — carnet
+            {{ paciente.convenio.codigo_carnet }} (vigente {{ paciente.convenio.fecha_inicio }} a
+            {{ paciente.convenio.fecha_fin }})</td></tr>
+        {% endif %}
+        {% if paciente.codeudor %}
+        <tr><th>Codeudor</th><td>{{ paciente.codeudor }}</td></tr>
+        {% endif %}
+    </table>
+    <a class="boton" href="{{ url_for('paciente_editar', identificacion=paciente.identificacion) }}">Editar</a>
+    <a class="boton" href="{{ url_for('pacientes_lista') }}">Volver</a>
+    <form method="post" action="{{ url_for('paciente_eliminar', identificacion=paciente.identificacion) }}"
+          class="inline" onsubmit="return confirm('¿Eliminar este paciente?');">
+        <button type="submit" class="peligro">Eliminar</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block titulo %}Disponibilidad — HU03{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU03 — Médicos disponibles</h2>
+    <form method="post">
+        <label>Especialidad
+            <select name="especialidad">
+                <option value="">Todas</option>
+                {% for e in especialidades %}
+                <option value="{{ e.codigo }}">{{ e.nombre }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Fecha <input type="date" name="fecha" value="{{ hoy }}" required></label>
+        <label>Hora <input type="time" name="hora" required></label>
+        <button type="submit">Consultar</button>
+    </form>
+    {% if resultado %}
+    <h3>Disponibles el {{ resultado.fecha }} a las {{ resultado.hora }}</h3>
+    {% if resultado.libres %}
+    <table>
+        <tr><th>Identificación</th><th>Médico</th><th>Especialidades</th></tr>
+        {% for m in resultado.libres %}
+        <tr>
+            <td>{{ m.identificacion }}</td>
+            <td>{{ m.nombres }} {{ m.apellidos }}</td>
+            <td>{{ m.especialidades|join(', ') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="mensaje error">Ningún médico está disponible en esa fecha y hora.</p>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

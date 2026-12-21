@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Ingresos del mes — HU20{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU20 — Ingresos por servicios adicionales</h2>
+    <form method="get" class="filtros">
+        <label>Mes <input type="number" name="mes" min="1" max="12"
+                          value="{{ mes if mes else mes_actual }}"></label>
+        <label>Año <input type="number" name="anio"
+                          value="{{ anio if anio else anio_actual }}"></label>
+        <button type="submit">Consultar</button>
+    </form>
+    {% if filas is not none %}
+    <table>
+        <tr><th>Servicio</th><th>Unidades</th><th>Subtotal</th></tr>
+        {% for f in filas %}
+        <tr>
+            <td>{{ f.nombre }}</td>
+            <td>{{ f.unidades }}</td>
+            <td>${{ f.subtotal }}</td>
+        </tr>
+        {% endfor %}
+        <tr><th>Total del mes</th><th></th><th>${{ total }}</th></tr>
+    </table>
+    {% if not filas %}
+    <p>No hay ingresos registrados en ese mes.</p>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

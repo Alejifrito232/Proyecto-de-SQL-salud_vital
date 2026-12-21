@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}Costo total — HU06{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU06 — Calcular costo total</h2>
+    <form method="post">
+        <label>Identificación del paciente
+            <input type="text" name="identificacion" required></label>
+        <label>Tipo de consulta
+            <select name="codigo_tipo">
+                {% for t in tipos %}<option value="{{ t.codigo }}">{{ t.nombre }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Fecha de la atención <input type="date" name="fecha" value="{{ hoy }}"></label>
+        <button type="submit">Calcular</button>
+    </form>
+    {% if resultado %}
+    <h3>Para {{ resultado.paciente }} ({{ resultado.categoria }})</h3>
+    <table>
+        <tr><th>Concepto</th><th>Valor</th></tr>
+        <tr><td>Valor base ({{ resultado.tipo }})</td><td>${{ resultado.base }}</td></tr>
+        <tr><td>Descuento de convenio</td><td>{{ resultado.descuento }} %</td></tr>
+        <tr><th>Total a pagar</th><th>${{ resultado.total }}</th></tr>
+    </table>
+    {% endif %}
+</section>
+{% endblock %}

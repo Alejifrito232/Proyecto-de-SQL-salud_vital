@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}Citas de un paciente — HU19{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU19 — Historial de citas de un paciente</h2>
+    <form method="get" class="filtros">
+        <input type="text" name="identificacion" placeholder="identificación" required>
+        <label>Desde <input type="date" name="desde"></label>
+        <label>Hasta <input type="date" name="hasta"></label>
+        <select name="estado">
+            <option value="">Todos los estados</option>
+            <option value="PROGRAMADA">PROGRAMADA</option>
+            <option value="EN_CURSO">EN_CURSO</option>
+            <option value="FINALIZADA">FINALIZADA</option>
+            <option value="CANCELADA">CANCELADA</option>
+        </select>
+        <button type="submit">Consultar</button>
+    </form>
+    {% if ficha %}
+    <h3>{{ ficha.nombres }} {{ ficha.apellidos }} ({{ ficha.identificacion }})</h3>
+    {% endif %}
+    {% if lista is not none %}
+    <table>
+        <tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Tipo</th>
+            <th>Médico</th><th>Estado</th><th>Turno</th></tr>
+        {% for c in lista %}
+        <tr>
+            <td>{{ c.codigo_consulta }}</td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.hora }}</td>
+            <td>{{ c.tipo }}</td>
+            <td>{{ c.medico }}</td>
+            <td>{{ c.estado }}</td>
+            <td>{{ c.numero_turno or '—' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</section>
+{% endblock %}

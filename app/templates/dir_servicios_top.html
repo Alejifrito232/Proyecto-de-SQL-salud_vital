@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}Servicios más solicitados — HU22{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU22 — Servicios más solicitados y cancelaciones</h2>
+    <form method="get" class="filtros">
+        <label>Desde <input type="date" name="desde" value="{{ desde }}"></label>
+        <label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+        <button type="submit">Consultar</button>
+    </form>
+    {% if servicios is not none %}
+    <table>
+        <tr><th>#</th><th>Servicio</th><th>Unidades pedidas</th></tr>
+        {% for s in servicios %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.unidades }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h3>Tasa de cancelación</h3>
+    <p>Citas canceladas: {{ canceladas }} de {{ total }} citas registradas →
+       <b>{{ tasa }} %</b> de cancelación en el periodo.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Centro Médico Salud Vital{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <h1><a href="{{ url_for('menu') if session.get('rol') else url_for('login') }}">Centro Médico Salud Vital</a></h1>
+    {% if session.get('rol') %}
+    <nav>
+        <span class="rol">{{ session.get('nombre') }} ({{ session.get('rol') }})</span>
+        <a href="{{ url_for('menu') }}">Menú</a>
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+    {% endif %}
+</header>
+<main>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+        <p class="mensaje {{ categoria }}">{{ mensaje }}</p>
+        {% endfor %}
+    {% endwith %}
+    {% block cuerpo %}{% endblock %}
+</main>
+<footer>Proyecto final — Bases de Datos, Universidad del Valle (Tuluá)</footer>
+</body>
+</html>

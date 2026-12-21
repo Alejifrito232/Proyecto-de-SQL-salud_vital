@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}Turno sin cita — HU10{% endblock %}
+{% block cuerpo %}
+<section class="tarjeta">
+    <h2>HU10 — Asignar turno sin cita</h2>
+    <p>Solo se puede asignar a médicos disponibles en este momento.
+       El turno es el número máximo del día + 1.</p>
+    <h3>Disponibles ahora</h3>
+    {% if medicos_libres %}
+    <ul>
+        {% for m in medicos_libres %}
+        <li>{{ m.nombres }} {{ m.apellidos }} ({{ m.especialidades|join(', ') }})</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mensaje error">Ningún médico está disponible ahora mismo.</p>
+    {% endif %}
+    <form method="post">
+        <label>Identificación del paciente
+            <input type="text" name="identificacion" required></label>
+        <label>Médico
+            <select name="id_medico">
+                {% for m in medicos %}
+                <option value="{{ m.identificacion }}">{{ m.apellidos }}, {{ m.nombres }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Tipo de consulta
+            <select name="codigo_tipo">
+                {% for t in tipos %}
+                <option value="{{ t.codigo }}">{{ t.nombre }} ({{ t.duracion_minutos }} min)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Asignar turno</button>
+    </form>
+</section>
+{% endblock %}
