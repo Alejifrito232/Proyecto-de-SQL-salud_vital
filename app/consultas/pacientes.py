@@ -14,10 +14,12 @@ SQL_LISTAR = """
     ORDER BY apellidos, nombres
 """
 
-# HU02 (obtener) - Trae un paciente por su identificación.
+# HU02 (obtener) - Trae un paciente por su identificación, con la edad calculada
+# en SQL (regla del informe: la edad no se almacena, se calcula con AGE).
 SQL_OBTENER = """
     SELECT identificacion, nombres, apellidos, fecha_nacimiento, calle, barrio,
-           ciudad, categoria
+           ciudad, categoria,
+           EXTRACT(YEAR FROM AGE(CURRENT_DATE, fecha_nacimiento))::int AS edad
     FROM paciente
     WHERE identificacion = %s
 """
@@ -145,13 +147,11 @@ def calcular_edad(fecha_nacimiento):
 
 
 def detalle(identificacion):
-    # HU02 - Ficha completa: datos + edad + teléfonos + subtipo.
-    # Se usan varias consultas sencillas y se combinan en Python.
+    # HU02 - Ficha completa: datos + edad (ya viene de SQL) + teléfonos + subtipo.
     paciente = obtener(identificacion)
     if paciente is None:
         return None
     datos = dict(paciente)
-    datos['edad'] = calcular_edad(paciente['fecha_nacimiento'])
     datos['telefonos'] = [f['telefono'] for f in consultar(SQL_TELEFONOS, (identificacion,))]
     filas = consultar(SQL_AFILIADO, (identificacion,))
     datos['afiliado'] = filas[0] if filas else None

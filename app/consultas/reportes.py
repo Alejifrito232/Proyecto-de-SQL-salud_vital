@@ -1,8 +1,9 @@
-# HU18 a HU22 - Reportes del director. Todos con filtros opcionales con el
-# patrón fijo (%s = '' OR ...) y cálculos de totales en Python.
+# HU18 a HU22 - Reportes del director. Los conteos, sumas y subtotales se hacen
+# con GROUP BY / SUM / COUNT en SQL; Python solo agrupa nombres para la plantilla
+# y recorre el calendario del periodo (lo que no es SQL básico).
 from datetime import date, timedelta
 
-from db import consultar
+from . import consultar
 
 
 # HU18 (servicios_y_especialidades) - Catálogo de servicios con su costo.
@@ -12,7 +13,7 @@ SQL_SERVICIOS = """
     ORDER BY nombre
 """
 
-# HU18 (servicios_y_especialidades) - Especialidades con sus médicos.
+# HU18 (servicios_y_especialidades) - Especialidades con sus médicos (fila por médico).
 SQL_ESPECIALIDADES_MEDICOS = """
     SELECT e.codigo, e.nombre AS especialidad,
            m.identificacion, m.nombres, m.apellidos
@@ -22,8 +23,7 @@ SQL_ESPECIALIDADES_MEDICOS = """
     ORDER BY e.nombre, m.apellidos
 """
 
-# HU20 (ingresos_del_mes) - Subtotal por servicio adicional, solo de
-# consultas facturadas en el mes y año pedidos.
+# HU20 (ingresos_del_mes) - Subtotal por servicio adicional del mes/año.
 SQL_INGRESOS_MES = """
     SELECT s.codigo, s.nombre,
            SUM(ca.cantidad) AS unidades,
@@ -36,6 +36,14 @@ SQL_INGRESOS_MES = """
     ORDER BY subtotal DESC
 """
 
+# HU20 (ingresos_del_mes) - Total del mes: la misma suma sin agrupar.
+SQL_INGRESOS_TOTAL = """
+    SELECT COALESCE(SUM(ca.cantidad * ca.precio_unitario), 0) AS total
+    FROM cargo ca
+    JOIN factura f ON f.codigo_consulta = ca.codigo_consulta
+    WHERE EXTRACT(MONTH FROM f.fecha) = %s AND EXTRACT(YEAR FROM f.fecha) = %s
+"""
+
 # HU21 (ocupacion) parte (a) - Minutos atendidos por médico en el periodo.
 SQL_MINUTOS_ATENDIDOS = """
     SELECT c.id_medico, SUM(t.duracion_minutos) AS minutos
@@ -46,17 +54,16 @@ SQL_MINUTOS_ATENDIDOS = """
     GROUP BY c.id_medico
 """
 
-# HU21 (ocupacion) parte (b) - Franjas de trabajo por médico y día de la semana.
-# El filtro de especialidad usa un EXISTS sencillo: así un médico con dos
-# especialidades no aparece repetido (no duplica sus franjas).
+# HU21 (ocupacion) parte (b) - Franjas por médico y día. El EXISTS del filtro de
+# especialidad evita duplicar al médico que tiene dos especialidades.
 SQL_FRANJAS_MEDICOS = """
     SELECT m.identificacion, m.nombres, m.apellidos,
            h.dia, h.hora_inicio, h.hora_fin
     FROM medico m
     JOIN horario h ON h.id_medico = m.identificacion
     WHERE (%s = '' OR EXISTS (
-        SELECT 1 FROM medico_especialidad me
-        WHERE me.id_medico = m.identificacion AND me.codigo_especialidad = %s))
+              SELECT 1 FROM medico_especialidad me
+              WHERE me.id_medico = m.identificacion AND me.codigo_especialidad = %s))
 """
 
 # HU22 (top_servicios) - Servicios por cantidad pedida en el periodo.
@@ -71,98 +78,75 @@ SQL_TOP_SERVICIOS = """
     FETCH FIRST 10 ROWS ONLY
 """
 
-# HU22 (tasa_cancelacion) parte 1 - Citas canceladas del periodo.
-SQL_CANCELADAS = """
-    SELECT COUNT(*) AS total
-    FROM consulta
-    WHERE estado = 'CANCELADA'
-      AND (%s = '' OR fecha >= %s) AND (%s = '' OR fecha <= %s)
-"""
-
-# HU22 (tasa_cancelacion) parte 2 - Todas las citas del periodo.
-SQL_TOTAL_CITAS = """
-    SELECT COUNT(*) AS total
+# HU22 (tasa_cancelacion) - De una vez: total de citas y canceladas del periodo.
+SQL_TASA = """
+    SELECT COUNT(*) AS total,
+           COALESCE(SUM(CASE WHEN estado = 'CANCELADA' THEN 1 ELSE 0 END), 0) AS canceladas
     FROM consulta
     WHERE (%s = '' OR fecha >= %s) AND (%s = '' OR fecha <= %s)
 """
 
 
 def servicios_y_especialidades():
-    # HU18 - Dos listados simples: servicios y especialidades con médicos.
+    """HU18 - Servicios y especialidades con sus médicos (agrupadas en Python)."""
     servicios = consultar(SQL_SERVICIOS)
-    filas = consultar(SQL_ESPECIALIDADES_MEDICOS)
     agrupadas = {}
-    for f in filas:
-        grupo = agrupadas.setdefault(f['codigo'], {'nombre': f['especialidad'],
-                                                   'medicos': []})
+    for f in consultar(SQL_ESPECIALIDADES_MEDICOS):
+        grupo = agrupadas.setdefault(f['codigo'], {'nombre': f['especialidad'], 'medicos': []})
         grupo['medicos'].append(f['nombres'] + ' ' + f['apellidos'])
     return servicios, agrupadas
 
 
 def ingresos_del_mes(mes, anio):
-    # HU20 - Subtotales por servicio; el total del mes se suma en Python.
+    """HU20 - Subtotal por servicio y total del mes (ambos con SUM en SQL)."""
     filas = consultar(SQL_INGRESOS_MES, (mes, anio))
-    total = sum(f['subtotal'] for f in filas)
+    total = consultar(SQL_INGRESOS_TOTAL, (mes, anio))[0]['total']
     return filas, total
 
 
 def ocupacion(desde, hasta, codigo_especialidad=''):
-    # HU21 - Ocupación = horas atendidas / horas disponibles.
-    # (a) minutos atendidos por consulta; (b) franjas horarias por otra;
-    # (c) en Python se recorren los días del periodo y se calcula la división.
+    """HU21 - Ocupación = horas atendidas / horas disponibles del periodo."""
     atendidos = {f['id_medico']: int(f['minutos'])
-                 for f in consultar(SQL_MINUTOS_ATENDIDOS, (desde, hasta))
-                 if f['minutos']}
-    franjas = consultar(SQL_FRANJAS_MEDICOS,
-                        (codigo_especialidad, codigo_especialidad))
-    medicos = {}
-    for f in franjas:
-        # setdefault crea la entrada solo la primera vez; así se acumulan
-        # TODAS las franjas del médico y no solo la última.
-        medico = medicos.setdefault(f['identificacion'], {
-            'nombre': f['nombres'] + ' ' + f['apellidos'],
-            'dias': [],
-        })
-        medico['dias'].append(f)
+                 for f in consultar(SQL_MINUTOS_ATENDIDOS, (desde, hasta)) if f['minutos']}
+    # Cuántas veces cae cada día de la semana (1-7) dentro del periodo.
+    dias_semana = {d: 0 for d in range(1, 8)}
+    dia = desde
+    while dia <= hasta:
+        dias_semana[dia.isoweekday()] += 1
+        dia += timedelta(days=1)
+    # Minutos disponibles por médico = suma de sus franjas x veces que cae ese día.
+    disponibles = {}
+    for f in consultar(SQL_FRANJAS_MEDICOS, (codigo_especialidad, codigo_especialidad)):
+        minutos = (f['hora_fin'].hour * 60 + f['hora_fin'].minute
+                   - f['hora_inicio'].hour * 60 - f['hora_inicio'].minute)
+        medico = disponibles.setdefault(f['identificacion'],
+                                        {'nombre': f['nombres'] + ' ' + f['apellidos'], 'minutos': 0})
+        medico['minutos'] += minutos * dias_semana[f['dia']]
     resultado = []
-    for identificacion, medico in medicos.items():
-        disponibles = 0
-        dia = desde
-        while dia <= hasta:
-            for f in medico['dias']:
-                if f['dia'] == dia.isoweekday():
-                    minutos = (f['hora_fin'].hour * 60 + f['hora_fin'].minute
-                               - f['hora_inicio'].hour * 60 - f['hora_inicio'].minute)
-                    disponibles += minutos
-            dia = dia + timedelta(days=1)
+    for identificacion, medico in disponibles.items():
         atendido = atendidos.get(identificacion, 0)
-        porcentaje = (atendido * 100 / disponibles) if disponibles > 0 else 0
+        porcentaje = (atendido * 100 / medico['minutos']) if medico['minutos'] > 0 else 0
         resultado.append({'identificacion': identificacion,
                           'nombre': medico['nombre'],
                           'horas_atendidas': round(atendido / 60, 1),
-                          'horas_disponibles': round(disponibles / 60, 1),
+                          'horas_disponibles': round(medico['minutos'] / 60, 1),
                           'porcentaje': round(porcentaje, 1)})
     resultado.sort(key=lambda fila: fila['porcentaje'], reverse=True)
     return resultado
 
 
 def top_servicios(desde, hasta):
-    # HU22 - Servicios más solicitados en el periodo (por cantidad).
-    # Se pasa el texto para saber si el filtro está activo y la fecha real
-    # (o un extremo) para la comparación; con texto '' el OR ignora el filtro.
-    desde_texto = desde.isoformat() if desde else ''
-    hasta_texto = hasta.isoformat() if hasta else ''
+    """HU22 - Servicios más solicitados en el periodo (por cantidad)."""
     return consultar(SQL_TOP_SERVICIOS,
-                     (desde_texto, desde or date.min, hasta_texto, hasta or date.max))
+                     (desde.isoformat() if desde else '', desde or date.min,
+                      hasta.isoformat() if hasta else '', hasta or date.max))
 
 
 def tasa_cancelacion(desde, hasta):
-    # HU22 - Dos COUNT sencillos; la división se hace en Python.
-    desde_texto = desde.isoformat() if desde else ''
-    hasta_texto = hasta.isoformat() if hasta else ''
-    canceladas = consultar(SQL_CANCELADAS,
-                           (desde_texto, desde or date.min, hasta_texto, hasta or date.max))[0]['total']
-    total = consultar(SQL_TOTAL_CITAS,
-                      (desde_texto, desde or date.min, hasta_texto, hasta or date.max))[0]['total']
+    """HU22 - Tasa = canceladas / agendadas (los dos conteos en una consulta)."""
+    fila = consultar(SQL_TASA,
+                     (desde.isoformat() if desde else '', desde or date.min,
+                      hasta.isoformat() if hasta else '', hasta or date.max))[0]
+    total, canceladas = fila['total'], fila['canceladas']
     tasa = (canceladas * 100 / total) if total > 0 else 0
     return canceladas, total, round(tasa, 1)

@@ -98,17 +98,24 @@ SQL_ELIMINAR = """
     WHERE identificacion = %s
 """
 
-# HU16 (agregar_franja) - Último consecutivo de horario de ese médico.
-SQL_MAX_CONSECUTIVO = """
-    SELECT COALESCE(MAX(consecutivo), 0) AS ultimo
+# HU16 (agregar_franja) - Devuelve fila si la franja nueva se cruza con alguna
+# existente del mismo día (cruce = ini1 < fin2 y ini2 < fin1).
+SQL_FRANJA_CRUZADA = """
+    SELECT 1
     FROM horario
-    WHERE id_medico = %s
+    WHERE id_medico = %s AND dia = %s
+      AND hora_inicio < %s AND %s < hora_fin
+    LIMIT 1
 """
 
-# HU16 (agregar_franja) - Inserta la franja nueva.
+# HU16 (agregar_franja) - Inserta la franja con consecutivo = máximo del médico
+# + 1 (subconsulta dentro del INSERT); RETURNING lo devuelve.
 SQL_INSERTAR_FRANJA = """
     INSERT INTO horario (id_medico, consecutivo, dia, hora_inicio, hora_fin)
-    VALUES (%s, %s, %s, %s, %s)
+    SELECT %s, COALESCE(MAX(consecutivo), 0) + 1, %s, %s, %s
+    FROM horario
+    WHERE id_medico = %s
+    RETURNING consecutivo
 """
 
 # HU16 (eliminar_franja) - Quita una franja concreta.
@@ -168,22 +175,18 @@ def guardar(datos, especialidades, telefonos, es_nuevo):
 
 
 def agregar_franja(id_medico, dia, hora_inicio, hora_fin):
-    # HU16 - Valida en la aplicación que la franja nueva no se cruce con
-    # las existentes del mismo día; el consecutivo es el máximo + 1.
+    # HU16 - Rechaza el cruce con un SELECT de validación y luego inserta.
     if dia < 1 or dia > 7:
         return False, 'El día debe ser un número entre 1 (lunes) y 7 (domingo).'
     if not hora_inicio or not hora_fin:
         return False, 'Indique la hora de inicio y la de fin (HH:MM).'
     if hora_fin <= hora_inicio:
         return False, 'La hora de fin debe ser mayor que la de inicio.'
-    for franja in consultar(SQL_FRANJAS_DE, (id_medico,)):
-        if franja['dia'] == dia:
-            if not (hora_fin <= franja['hora_inicio'] or hora_inicio >= franja['hora_fin']):
-                return False, 'La franja se cruza con otra del mismo médico.'
-    ultimo = consultar(SQL_MAX_CONSECUTIVO, (id_medico,))[0]['ultimo']
-    transaccion([(SQL_INSERTAR_FRANJA,
-                  (id_medico, int(ultimo) + 1, dia, hora_inicio, hora_fin))])
-    return True, 'Franja agregada (consecutivo ' + str(int(ultimo) + 1) + ').'
+    if consultar(SQL_FRANJA_CRUZADA, (id_medico, dia, hora_fin, hora_inicio)):
+        return False, 'La franja se cruza con otra del mismo médico.'
+    consecutivo = transaccion([(SQL_INSERTAR_FRANJA,
+                                (id_medico, dia, hora_inicio, hora_fin, id_medico))])[0][0]
+    return True, 'Franja agregada (consecutivo ' + str(consecutivo) + ').'
 
 
 def eliminar_franja(id_medico, consecutivo):

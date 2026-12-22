@@ -1,10 +1,9 @@
 # HU11 a HU13 - Cargos de servicios, factura y deudas.
-# Facturar son 3 operaciones simples dentro de UNA transacción
-# (INSERT factura, UPDATE estado, INSERT deuda condicional con SELECT).
+# El valor de la consulta y el total de la factura se calculan EN SQL (no se
+# guardan). Facturar son 3 operaciones simples dentro de UNA transacción.
 from datetime import date, datetime
-from decimal import Decimal
 
-from db import consultar, transaccion
+from . import consultar, transaccion
 
 from consultas import catalogos, citas
 
@@ -32,6 +31,22 @@ SQL_CARGOS = """
     ORDER BY ca.consecutivo
 """
 
+# HU12 (detalle) - Cita + valor_consulta y total calculados.
+# Suposición (regla del informe): costo_aplicado es la tarifa base y
+# descuento_aplicado un % de 0 a 100, así valor = costo_aplicado*(1-descuento/100).
+# total = valor de la consulta + suma de los subtotales de los cargos.
+SQL_DETALLE = """
+    SELECT c.codigo_consulta, c.fecha, c.hora, c.estado, c.numero_turno, c.hora_llegada,
+           c.descuento_aplicado, c.costo_aplicado, c.id_paciente, c.id_medico, c.codigo_tipo,
+           ROUND(c.costo_aplicado * (1 - c.descuento_aplicado / 100), 2) AS valor_consulta,
+           ROUND(c.costo_aplicado * (1 - c.descuento_aplicado / 100), 2)
+             + COALESCE((SELECT SUM(ca.cantidad * ca.precio_unitario)
+                         FROM cargo ca
+                         WHERE ca.codigo_consulta = c.codigo_consulta), 0) AS total
+    FROM consulta c
+    WHERE c.codigo_consulta = %s
+"""
+
 # HU11/HU12 (validaciones) - Consulta si ya tiene factura (no admite más cargos).
 SQL_TIENE_FACTURA = """
     SELECT numero
@@ -54,8 +69,8 @@ SQL_FINALIZAR = """
 """
 
 # HU13 (facturar) - Si pagó de menos, nace la deuda PENDIENTE por la diferencia.
-# INSERT ... SELECT copia el número de la factura recién creada en la transacción.
-# El último parámetro repetido actúa de condición: si valor es 0 no se inserta.
+# INSERT ... SELECT copia el número de la factura recién creada en la transacción;
+# el último parámetro repetido actúa de condición: si valor es 0 no se inserta.
 SQL_INSERTAR_DEUDA = """
     INSERT INTO deuda (numero_factura, fecha_registro, valor, estado)
     SELECT f.numero, %s, %s, 'PENDIENTE'
@@ -63,13 +78,14 @@ SQL_INSERTAR_DEUDA = """
     WHERE f.codigo_consulta = %s AND %s > 0
 """
 
-# HU13 (deudas_pendientes) - Deudas con el paciente asociado (factura -> cita).
+# HU13 (deudas_pendientes) - Deudas pendientes con el paciente (deuda->factura->cita).
 SQL_DEUDAS_PENDIENTES = """
     SELECT d.numero_factura, d.fecha_registro, d.valor, f.fecha AS fecha_factura,
-           c.id_paciente
+           c.id_paciente, p.nombres || ' ' || p.apellidos AS paciente
     FROM deuda d
     JOIN factura f ON f.numero = d.numero_factura
     JOIN consulta c ON c.codigo_consulta = f.codigo_consulta
+    JOIN paciente p ON p.identificacion = c.id_paciente
     WHERE d.estado = 'PENDIENTE' AND (%s = '' OR c.id_paciente LIKE %s)
     ORDER BY d.fecha_registro
 """
@@ -93,7 +109,7 @@ SQL_MARCAR_PAGADA = """
 
 
 def agregar_cargo(codigo_consulta, codigo_servicio, cantidad):
-    # HU11 - Carga un servicio adicional a una cita EN_CURSO sin facturar.
+    """HU11 - Carga un servicio adicional a una cita EN_CURSO sin facturar."""
     cita = citas.obtener(codigo_consulta)
     if cita is None:
         return False, 'La cita no existe.'
@@ -114,24 +130,17 @@ def agregar_cargo(codigo_consulta, codigo_servicio, cantidad):
 
 
 def detalle(codigo_consulta):
-    # HU12 - Detalle para pantalla y cálculo del total (calculado, no guardado):
-    # total = consulta con descuento + suma de cargos.
-    cita = citas.obtener(codigo_consulta)
-    if cita is None:
+    """HU12 - Detalle con valor_consulta y total calculados en SQL (no se guardan)."""
+    filas = consultar(SQL_DETALLE, (codigo_consulta,))
+    if not filas:
         return None
-    cargos = consultar(SQL_CARGOS, (codigo_consulta,))
-    base = Decimal(str(cita['costo_aplicado']))
-    desc = Decimal(str(cita['descuento_aplicado']))
-    valor_consulta = (base * (Decimal('100') - desc) / Decimal('100')).quantize(Decimal('0.01'))
-    suma_cargos = sum((Decimal(str(c['cantidad'])) * Decimal(str(c['precio_unitario']))
-                       for c in cargos), Decimal('0'))
-    return {'cita': dict(cita), 'cargos': cargos,
-            'valor_consulta': valor_consulta,
-            'total': valor_consulta + suma_cargos}
+    cita = filas[0]
+    return {'cita': dict(cita), 'cargos': consultar(SQL_CARGOS, (codigo_consulta,)),
+            'valor_consulta': cita['valor_consulta'], 'total': cita['total']}
 
 
 def facturar(codigo_consulta, valor_pagado):
-    # HU12+HU13 - Una transacción: factura, consulta FINALIZADA y deuda si pagó de menos.
+    """HU12+HU13 - Una transacción: factura, consulta FINALIZADA y deuda si pagó de menos."""
     cita = citas.obtener(codigo_consulta)
     if cita is None:
         return False, 'La cita no existe.'
@@ -146,12 +155,11 @@ def facturar(codigo_consulta, valor_pagado):
         return False, 'El valor pagado no puede superar el total de la factura.'
     diferencia = datos['total'] - valor_pagado
     hoy = date.today()
-    operaciones = [
+    resultados = transaccion([
         (SQL_INSERTAR_FACTURA, (codigo_consulta, hoy)),
         (SQL_FINALIZAR, (codigo_consulta,)),
         (SQL_INSERTAR_DEUDA, (hoy, diferencia, codigo_consulta, diferencia)),
-    ]
-    resultados = transaccion(operaciones)
+    ])
     numero = resultados[0][0]
     mensaje = 'Factura ' + str(numero) + ' generada por ' + str(datos['total']) + '.'
     if diferencia > 0:
@@ -160,18 +168,16 @@ def facturar(codigo_consulta, valor_pagado):
 
 
 def deudas_pendientes(texto=''):
-    # HU13 - Listado de deudas pendientes (filtro opcional por identificación).
-    filas = consultar(SQL_DEUDAS_PENDIENTES, (texto, '%' + texto + '%'))
-    nombres = citas.nombres_de_pacientes()
-    return [dict(f, paciente=nombres.get(f['id_paciente'], '')) for f in filas]
+    """HU13 - Deudas pendientes con el nombre del paciente (JOIN en SQL)."""
+    return consultar(SQL_DEUDAS_PENDIENTES, (texto, '%' + texto + '%'))
 
 
 def deudas_de_paciente(id_paciente):
-    # HU13 - Deudas (pendientes y pagadas) de un paciente.
+    """HU13 - Deudas (pendientes y pagadas) de un paciente."""
     return consultar(SQL_DEUDAS_PACIENTE, (id_paciente,))
 
 
 def marcar_pagada(numero_factura):
-    # HU13 - Cambia la deuda a PAGADA.
+    """HU13 - Cambia la deuda a PAGADA."""
     transaccion([(SQL_MARCAR_PAGADA, (numero_factura,))])
     return True, 'Deuda de la factura ' + str(numero_factura) + ' marcada como pagada.'
